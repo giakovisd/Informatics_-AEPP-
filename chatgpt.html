@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Συμμετρικά στοιχεία πίνακα Π[9] · Διαδραστική εκτέλεση</title>
+<style>
+:root{--bg:#f8fafc;--panel:#fff;--text:#1e293b;--muted:#64748b;--border:#cbd5e1;--subtle:#f1f5f9;--blue:#3b82f6;--bluehi:#60a5fa;--bluelo:#1d4ed8;--note:#eff6ff;--noteink:#1d4ed8;--green:#10b981;--amber:#f59e0b;--magenta:#c026d3;--pink:#f0abfc;--danger:#dc2626;--code-bg:#fff;--code-ink:#172554;--shadow:0 7px 22px rgba(15,23,42,.075)}
+body.dark{--bg:#0f172a;--panel:#1e293b;--text:#f1f5f9;--muted:#a1acc0;--border:#475569;--subtle:#0f172a;--note:#1e3a5f;--noteink:#bfdbfe;--code-bg:#fff;--code-ink:#172554;--shadow:0 8px 26px rgba(0,0,0,.26)}
+*{box-sizing:border-box}html{height:100%}body{margin:0;min-height:100dvh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-family:'Segoe UI',Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+button,input{font:inherit}button{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:7px;padding:8px 11px;font-size:.81rem;font-weight:750;cursor:pointer;white-space:nowrap}button:hover:not(:disabled){filter:brightness(.96)}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}.primary{background:#3b82f6;color:#fff;border-color:#3b82f6}.iconbtn{font-size:1.04rem;min-width:36px;padding:7px 8px}.danger-text{color:var(--danger)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;flex-wrap:wrap;min-height:62px;padding:9px 14px;border-bottom:1px solid var(--border);background:var(--panel)}.brand{font-size:1.03rem;font-weight:850;white-space:nowrap}.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sliderbox{display:flex;align-items:center;gap:7px;font-size:.74rem;white-space:nowrap}.sliderbox input{width:100px;accent-color:#3b82f6}
+main{display:grid;grid-template-columns:minmax(290px,342px) minmax(0,1fr) 218px;gap:10px;padding:10px;flex:1;min-height:0;overflow:hidden}.panel{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}.problem{padding:12px 13px;background:var(--note);color:var(--noteink);border-bottom:1px solid var(--border);line-height:1.48;font-size:.85rem}.problem strong{display:block;margin-bottom:5px}.codeheading,.sideheading{padding:10px 12px;font-weight:850;font-size:.87rem;background:var(--subtle);border-bottom:1px solid var(--border)}.codearea{overflow:auto;flex:1;min-height:0;padding:12px;background:var(--code-bg);color:var(--code-ink);font:500 clamp(.82rem,1.05vw,.94rem)/1.8 Consolas,'Courier New',monospace}.codeline{display:flex;align-items:baseline;gap:8px;white-space:pre;min-height:30px;border-radius:6px;padding:2px 6px}.codeline.active{background:#fde047;color:#0f172a;font-weight:750;outline:1px solid #eab308}.lineno{font-size:.68rem;color:#64748b;text-align:right;width:17px;flex-shrink:0}.codepart{flex:1}.kw{color:#0000cd;font-weight:800}.op{color:#dc2626;font-weight:750}.code-bottom{padding:10px 12px;border-top:1px solid var(--border);background:var(--subtle);font-size:.77rem;line-height:1.55}.code-hidden .codeheading,.code-hidden .codearea,.code-hidden .code-bottom{display:none}
+.vizhead{padding:12px 13px;border-left:4px solid var(--blue);background:linear-gradient(90deg,rgba(59,130,246,.13),rgba(192,38,211,.07));border-radius:0 8px 8px 0;margin:10px 11px 4px;line-height:1.45;font-size:.87rem;min-height:48px;display:flex;align-items:center}.viz-scene{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:clamp(8px,1.6vh,18px) 8px 14px;gap:clamp(10px,2vh,22px)}.scene-title{font-size:.96rem;font-weight:850;text-align:center}.pair-progress{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.pair-chip{padding:6px 9px;border-radius:100px;border:1px solid var(--border);font:750 .77rem Consolas,monospace;color:var(--muted);background:var(--subtle)}.pair-chip.done{border-color:#10b981;background:rgba(16,185,129,.15);color:#059669}.pair-chip.current{border-color:var(--magenta);background:rgba(192,38,211,.11);color:var(--magenta)}
+.array-scroll{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:0 8px 14px;scrollbar-width:thin}.array-layout{--tile:clamp(49px,4.95vw,68px);--gap:clamp(5px,.7vw,10px);width:max-content;margin:auto;display:flex;align-items:flex-end;gap:clamp(12px,1.4vw,25px);padding:3px 4px}.array-panel{width:max-content}.arch{height:68px;width:100%;display:block;overflow:visible}.cells{display:grid;grid-template-columns:repeat(9,var(--tile));gap:var(--gap);align-items:start}.cellblock{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}.cellindex{font:750 .74rem Consolas,monospace;color:var(--muted)}.tile{width:var(--tile);height:clamp(49px,4.9vw,66px);border:1px solid rgba(255,255,255,.32);background:linear-gradient(180deg,var(--bluehi),var(--blue) 55%,var(--bluelo));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -5px 8px rgba(0,0,0,.2),0 6px 13px rgba(15,23,42,.16);border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center;transform:rotateX(8deg);color:#fff;font-size:clamp(.88rem,1.3vw,1.17rem);font-weight:850;overflow:hidden;transition:background .18s,box-shadow .18s}.tile:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.30),transparent 65%);pointer-events:none}.tile:after{content:'';position:absolute;top:6px;left:8px;right:8px;height:7px;border-radius:99px;background:rgba(255,255,255,.22);pointer-events:none}.tile .value{position:relative;z-index:1}.coords{position:absolute;top:3px;left:5px;opacity:.73;font:700 .58rem Consolas,monospace;color:#fff;z-index:2}.tile.completed{background:linear-gradient(180deg,#34d399,#10b981 55%,#047857)}.tile.left-active{background:linear-gradient(180deg,#fde68a,#f59e0b 56%,#b45309);box-shadow:0 0 0 3px rgba(245,158,11,.28),0 6px 14px rgba(245,158,11,.22)}.tile.right-active{background:linear-gradient(180deg,#f5d0fe,#d946ef 56%,#a21caf);box-shadow:0 0 0 3px rgba(192,38,211,.26),0 6px 14px rgba(192,38,211,.18)}.tile.center-fixed{outline:2px dashed #64748b;outline-offset:3px}.marker{height:24px;min-height:24px;font:900 .77rem Consolas,monospace;color:transparent;display:flex;align-items:center;justify-content:center}.marker.left,.marker.right{border-radius:15px;min-width:34px;padding:2px 7px;color:#fff}.marker.left{background:#d97706}.marker.right{background:#a21caf}.temp-box{width:92px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding-bottom:24px}.temp-box .temp-label{font:900 .9rem Consolas,monospace;color:var(--text)}.temp-slot{width:82px;height:64px;border:2px dashed #d97706;border-radius:10px;background:rgba(245,158,11,.08);color:var(--text);display:flex;align-items:center;justify-content:center;font:800 1.24rem Consolas,monospace}.temp-slot.has-value{background:rgba(245,158,11,.18);border-style:solid}.scene-note{font-size:.77rem;color:var(--muted);line-height:1.5;text-align:center;max-width:670px}.pair-status{font-size:.81rem;text-align:center;font-weight:750;color:var(--text)}.compare-strip{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.78rem}.compare-strip span{border:1px solid var(--border);background:var(--subtle);border-radius:8px;padding:7px 10px}.middle-pill{border-radius:20px!important;color:var(--muted)}.mobile-hint{display:none;font-size:.71rem;color:var(--muted);text-align:center}.answer-state{margin:0 12px 12px;padding:10px 12px;border:1px solid #10b981;border-radius:8px;background:rgba(16,185,129,.10);font-size:.8rem;line-height:1.5;display:none}.answer-state.visible{display:block}
+.sideheading{display:flex;align-items:center;justify-content:space-between}.sidebody{overflow-y:auto;padding:12px 11px;display:flex;flex-direction:column;gap:12px;min-height:0}.ram{display:grid;grid-template-columns:1fr 1fr;gap:7px}.ramvar{padding:8px;border-radius:9px;background:var(--subtle);border:1px solid var(--border);text-align:center;font-size:.74rem}.ramvar strong{display:block;font:800 1.15rem Consolas,monospace;color:var(--blue);margin-top:5px}.ramvar.temp strong{color:#d97706}.ramvar.j strong{color:var(--magenta)}.legend{font-size:.73rem;line-height:1.65;color:var(--muted)}.legend p{margin:0 0 4px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.challenge{border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:10px}.challenge h3{margin:0;font-size:.85rem}.question{font-size:.77rem;line-height:1.5}.options{display:flex;gap:5px;flex-wrap:wrap}.opt{padding:6px 9px;min-width:35px;font-weight:800}.opt[aria-pressed=true]{border-color:#3b82f6;background:rgba(59,130,246,.14);color:var(--blue)}.quizfeedback{font-size:.77rem;line-height:1.4;min-height:18px}.quizfeedback.good{color:#059669;font-weight:750}.quizfeedback.bad{color:var(--danger)}.credits{border-top:1px solid var(--border);padding:8px 10px;color:var(--muted);font-size:.66rem;text-align:right;margin-top:auto}
+.fly-layer{position:fixed;inset:0;z-index:1800;pointer-events:none}.flying{position:fixed;border-radius:10px;background:linear-gradient(180deg,#fde68a,#f59e0b 55%,#b45309);border:2px solid rgba(255,255,255,.7);box-shadow:0 12px 28px rgba(15,23,42,.28);display:flex;align-items:center;justify-content:center;color:#fff;font:900 1.18rem Consolas,monospace;will-change:transform,opacity}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:2000;display:none;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.modalcard{background:var(--panel);border:2px solid var(--blue);border-radius:16px;padding:clamp(16px,3vw,24px);width:min(600px,96vw);max-height:93dvh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}.modalcard h2{color:var(--blue);margin:0 0 10px;font-size:1.25rem}.modalcard p{margin:8px 0;line-height:1.5;font-size:.87rem}.modalcard .short-list{margin:10px 0;padding-left:22px;font-size:.85rem;line-height:1.65}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.editgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.editgrid label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:750}.editgrid input{width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text)}.field-error{font-size:.82rem;color:var(--danger);min-height:20px}
+@media (min-width:1181px) and (max-width:1600px){.array-layout{--tile:clamp(43px,3.8vw,58px);--gap:6px;gap:12px}.temp-box{width:75px}.temp-slot{width:70px;height:53px}}
+@media (max-width:1180px){body{height:auto;min-height:100dvh;overflow:auto}main{grid-template-columns:minmax(0,1fr) 235px;overflow:visible}.code-panel{grid-column:1 / -1}.codearea{max-height:250px;min-height:135px}.viz-scene{min-height:395px}.panel{min-height:0}.code-bottom{padding:8px 12px}.sidepanel{min-height:0}.array-layout{--tile:57px;--gap:7px}}
+@media (max-width:780px){.mobile-hint{display:block}main{grid-template-columns:minmax(0,1fr)}.code-panel,.viz,.sidepanel{grid-column:1}.sidebody{overflow:visible}.ram{grid-template-columns:repeat(4,minmax(0,1fr))}.challenge{display:grid;grid-template-columns:1fr 1fr;align-items:start}.challenge h3,.challenge .quizfeedback,.challenge .quizcheck{grid-column:1/-1}.scene-title{font-size:.87rem}.array-scroll{padding:0 4px 12px}.array-layout{--tile:49px;--gap:6px}.viz-scene{min-height:355px}.temp-box{width:75px}.temp-slot{width:69px;height:54px}.credits{text-align:center}}
+@media (max-width:480px){header{padding:9px}.brand{font-size:.92rem;white-space:normal;overflow-wrap:anywhere;max-width:100%}.toolbar{gap:5px;max-width:100%;min-width:0}.toolbar button{font-size:.73rem;padding:7px 8px}.sliderbox{flex-basis:100%}.sliderbox input{flex:1}.codearea{font-size:.77rem;min-height:140px}.ram{grid-template-columns:repeat(2,minmax(0,1fr))}.challenge{display:flex}.pair-chip{font-size:.7rem;padding:5px 6px}.viz-scene{gap:9px}.array-layout{--tile:47px;--gap:5px}.tile{height:49px}.arch{height:50px}.temp-box{width:71px}.temp-slot{width:64px;height:49px}.array-layout{gap:10px}}
+@media(max-height:760px) and (min-width:1181px){header{min-height:54px;padding:7px 11px}.viz-scene{gap:10px;padding:7px 7px 9px}.arch{height:51px}.array-layout{--tile:57px;--gap:7px}.tile{height:53px}.vizhead{padding:9px 10px;margin:7px 8px 4px}.sidebody{gap:8px}.pair-chip{padding:4px 7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🔁 Αντιμετάθεση συμμετρικών στοιχείων · Π[9]</div>
+  <div class="toolbar" aria-label="Χειριστήρια εκτέλεσης">
+    <button id="btnNew" type="button" title="Δημιουργία νέου πίνακα">🎲 Νέα δεδομένα</button>
+    <button id="btnEdit" type="button" title="Εισαγωγή δικών σου τιμών">✏️ Τιμές</button>
+    <button id="btnReset" type="button" title="Επανεκκίνηση με τις ίδιες τιμές">🔄 Αρχή</button>
+    <button class="primary" id="btnAuto" type="button">▶ Αυτόματα</button>
+    <button id="btnStep" type="button" title="Εκτέλεση επόμενης εντολής (Alt + δεξί βέλος)">Βήμα ⏩</button>
+    <button id="btnUndo" type="button" aria-label="Αναίρεση προηγούμενης εντολής" title="Αναίρεση (Ctrl+Z ή Alt+αριστερό βέλος)">↶</button>
+    <button id="btnCode" type="button" aria-expanded="true" aria-controls="codeArea">👁 Απόκρυψη</button>
+    <label class="sliderbox" for="speed">Ταχύτητα: <input id="speed" type="range" min="1" max="5" value="3" step="1" aria-label="Ταχύτητα εκτέλεσης"></label>
+    <button class="iconbtn" id="btnTheme" type="button" aria-label="Εναλλαγή σε Night Mode" title="Day/Night">🌙</button>
+    <button class="iconbtn" id="btnHelp" type="button" aria-label="Οδηγίες" title="Οδηγίες">ⓘ</button>
+  </div>
+</header>
+<main>
+  <section class="panel code-panel" id="leftPanel" aria-label="Εκφώνηση και κώδικας">
+    <div class="problem"><strong>Εκφώνηση</strong>Με δεδομένο τον πίνακα <b>Π[9]</b>, να γραφεί τμήμα αλγορίθμου σε <b>ΓΛΩΣΣΑ</b> που θα αντιμεταθέτει τα συμμετρικά στοιχεία του πίνακα.</div>
+    <div class="codeheading">Κώδικας ΓΛΩΣΣΑΣ — Αντιμετάθεση με temp</div>
+    <div class="codearea" id="codeArea" role="region" aria-label="Κώδικας του αλγορίθμου">
+      <div class="codeline" id="line0"><span class="lineno">1</span><span class="codepart"><span class="kw">ΓΙΑ</span> i <span class="kw">ΑΠΟ</span> 1 <span class="kw">ΜΕΧΡΙ</span> 4</span></div>
+      <div class="codeline" id="line1"><span class="lineno">2</span><span class="codepart">  j <span class="op">&lt;-</span> 10 - i</span></div>
+      <div class="codeline" id="line2"><span class="lineno">3</span><span class="codepart">  temp <span class="op">&lt;-</span> Π[i]</span></div>
+      <div class="codeline" id="line3"><span class="lineno">4</span><span class="codepart">  Π[i] <span class="op">&lt;-</span> Π[j]</span></div>
+      <div class="codeline" id="line4"><span class="lineno">5</span><span class="codepart">  Π[j] <span class="op">&lt;-</span> temp</span></div>
+      <div class="codeline" id="line5"><span class="lineno">6</span><span class="codepart"><span class="kw">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></span></div>
+    </div>
+    <div class="code-bottom"><b>Γιατί μέχρι το 4;</b> Ο πίνακας έχει 9 θέσεις: ανταλλάσσουμε μόνο τα 4 ζεύγη. Η μεσαία θέση <b>Π[5]</b> δεν μετακινείται. Η συμμετρική θέση είναι <b>j = 10 − i</b>.</div>
+  </section>
+  <section class="panel viz" aria-label="Οπτικοποίηση του πίνακα">
+    <div class="vizhead" id="narrative" role="status" aria-live="polite" aria-atomic="true">Έτοιμο. Παρατήρησε τα συμμετρικά ζεύγη και πάτησε «Βήμα» ή «Αυτόματα».</div>
+    <div class="viz-scene">
+      <div class="scene-title">Πίνακας Π[9]</div>
+      <div class="mobile-hint">Σύρε οριζόντια μέσα στον πίνακα για να δεις όλες τις θέσεις και το temp.</div>
+      <div class="pair-progress" id="pairs" aria-label="Πρόοδος τεσσάρων αντιμεταθέσεων"></div>
+      <div class="array-scroll" id="arrayScroll" tabindex="0" role="region" aria-label="Πίνακας με οριζόντια κύλιση σε μικρές οθόνες">
+        <div class="array-layout" id="arrayLayout">
+          <div class="array-panel" id="arrayPanel">
+            <svg id="arch" class="arch" aria-hidden="true"></svg>
+            <div class="cells" id="cells" role="list" aria-label="Οι 9 θέσεις του πίνακα"></div>
+          </div>
+          <div class="temp-box"><div class="temp-label">temp</div><div class="temp-slot" id="tempSlot" aria-label="Προσωρινή μεταβλητή temp">—</div></div>
+        </div>
+      </div>
+      <div class="compare-strip" id="pairText"><span>1 ↔ 9</span><span>2 ↔ 8</span><span>3 ↔ 7</span><span>4 ↔ 6</span><span class="middle-pill">Π[5] σταθερό</span></div>
+      <div class="pair-status" id="pairStatus">4 ζεύγη · 9 θέσεις · 1 μεσαίο στοιχείο</div>
+      <p class="scene-note">Τα στοιχεία που αντιμετατίθενται <b>μεταφέρονται</b> με animation. Η μεταβλητή <b>temp</b> κρατά προσωρινά μια τιμή, ώστε να μη χαθεί κατά την αντιμετάθεση.</p>
+    </div>
+    <div class="answer-state" id="finishMessage" role="status" aria-live="polite"></div>
+  </section>
+  <aside class="panel sidepanel" aria-label="Μεταβλητές και πρόβλεψη">
+    <div class="sideheading">🧠 Μεταβλητές</div>
+    <div class="sidebody">
+      <div class="ram" aria-live="off">
+        <div class="ramvar">i<strong id="varI">—</strong></div>
+        <div class="ramvar j">j<strong id="varJ">—</strong></div>
+        <div class="ramvar temp">temp<strong id="varTemp">—</strong></div>
+        <div class="ramvar">Αλλαγές<strong id="varDone">0/4</strong></div>
+      </div>
+      <div class="legend">
+        <p><i class="dot" style="background:#f59e0b"></i>Κίτρινο: θέση <b>i</b></p>
+        <p><i class="dot" style="background:#c026d3"></i>Ματζέντα: συμμετρική θέση <b>j</b></p>
+        <p><i class="dot" style="background:#10b981"></i>Πράσινο: αντιμετάθεση ολοκληρωμένη</p>
+      </div>
+      <div class="challenge">
+        <h3>🧩 Πρόβλεψε πριν εκτελέσεις</h3>
+        <div class="question"><strong>1.</strong> Ποια θέση θα μείνει αμετάβλητη;
+          <div class="options" id="optsCenter" role="group" aria-label="Ποια θέση μένει ίδια;"><button class="opt" type="button" data-q="center" data-v="4" aria-pressed="false">4</button><button class="opt" type="button" data-q="center" data-v="5" aria-pressed="false">5</button><button class="opt" type="button" data-q="center" data-v="6" aria-pressed="false">6</button></div>
+        </div>
+        <div class="question"><strong>2.</strong> Πόσες αντιμεταθέσεις χρειάζονται;
+          <div class="options" id="optsCount" role="group" aria-label="Πόσες αντιμεταθέσεις;"><button class="opt" type="button" data-q="count" data-v="4" aria-pressed="false">4</button><button class="opt" type="button" data-q="count" data-v="5" aria-pressed="false">5</button><button class="opt" type="button" data-q="count" data-v="9" aria-pressed="false">9</button></div>
+        </div>
+        <button id="checkQuiz" type="button" class="quizcheck">✓ Έλεγχος πρόβλεψης</button>
+        <div id="quizFeedback" class="quizfeedback" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="credits">Ιδέα + Δημιουργία: Ευτυχία Δουφέκα, Δημήτρης Γιακοβής</div>
+  </aside>
+</main>
+<div id="flyLayer" class="fly-layer" aria-hidden="true"></div>
+<div id="introModal" class="modal show" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introDesc">
+ <div class="modalcard"><h2 id="introTitle">🔁 Συμμετρικά στοιχεία του Π[9]</h2><p id="introDesc">Σκέψου έναν πίνακα σαν μια σειρά από εννέα θέσεις. Θέλουμε το πρώτο στοιχείο να πάει στο τέλος, το δεύτερο στην προτελευταία θέση κ.ο.κ.</p><ul class="short-list"><li>Παρατήρησε πρώτα ποια ζεύγη είναι συμμετρικά.</li><li>Δοκίμασε τις δύο σύντομες ερωτήσεις πρόβλεψης.</li><li>Παρακολούθησε τις αντιμεταθέσεις βήμα-βήμα με τη μεταβλητή <b>temp</b>.</li></ul><div class="modal-actions"><button class="primary" id="introStart" type="button">Κατάλαβα! Πάμε στην εφαρμογή</button></div></div>
+</div>
+<div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle" aria-describedby="editDesc">
+ <div class="modalcard"><h2 id="editTitle">✏️ Δικές σου τιμές</h2><p id="editDesc">Συμπλήρωσε εννέα ακέραιες τιμές από −999 έως 999. Ο πίνακας θα ξεκινήσει από την αρχή με τα νέα δεδομένα.</p><form id="editForm" novalidate><div class="editgrid" id="editGrid"></div><p class="field-error" id="editError" role="alert"></p><div class="modal-actions"><button type="button" id="editCancel">Ακύρωση</button><button class="primary" type="submit">Εφαρμογή τιμών</button></div></form></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const FIRST=[18,42,73,25,61,84,37,96,55];
+let original=[...FIRST],steps=[],index=-1,playing=false,animating=false,generation=0,pending=null,pendingResolve=null,activeAnimation=null,activeGhost=null,modalRestore=null,theme='day';
+let answers={center:null,count:null};
+const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clone=s=>({arr:[...s.arr],i:s.i,j:s.j,temp:s.temp,completed:s.completed});
+function initial(){return {arr:[...original],i:null,j:null,temp:null,completed:0};}
+function buildSteps(){
+ let s=initial();steps=[];
+ const add=(line,msg,extra={})=>{steps.push({line,msg,state:clone(s),...extra})};
+ for(let i=1;i<=4;i++){
+   s.i=i;s.j=null;
+   add(0,`Πέρασμα ${i}/4. Επιλέγουμε τη θέση i = ${i}.`);
+   s.j=10-i;
+   add(1,`j ← 10 − ${i} = ${s.j}. Συμμετρικό ζεύγος: Π[${i}] ↔ Π[${s.j}].`);
+   const a=s.arr[i-1],b=s.arr[s.j-1];
+   s.temp=a;
+   add(2,`temp ← Π[${i}] = ${a}. Φυλάμε την πρώτη τιμή.`,{from:`cell-${i}`,to:'tempSlot',flyingValue:a});
+   s.arr[i-1]=b;
+   add(3,`Π[${i}] ← Π[${s.j}] = ${b}. Μεταφέρουμε τη συμμετρική τιμή.`,{from:`cell-${s.j}`,to:`cell-${i}`,flyingValue:b});
+   s.arr[s.j-1]=a;
+   add(4,`Π[${s.j}] ← temp = ${a}. Η αντιμετάθεση ολοκληρώθηκε.`,{from:'tempSlot',to:`cell-${s.j}`,flyingValue:a});
+   s.completed=i;
+   add(5,`Τέλος περάσματος ${i}. Τα στοιχεία Π[${i}] και Π[${s.j}] αντιμετατέθηκαν.`);
+ }
+ s.i=null;s.j=null;
+ add(null,'Ολοκλήρωση! Έγιναν 4 αντιμεταθέσεις. Το Π[5] έμεινε αμετάβλητο.',{finish:true});
+}
+function snapshot(){return index<0?initial():steps[index].state;}
+function stageHighlight(line){document.querySelectorAll('.codeline').forEach((el,k)=>el.classList.toggle('active',k===line));if(line!==null&&line!==undefined){const el=$(`line${line}`);if(el && !document.getElementById('leftPanel').classList.contains('code-hidden')) el.scrollIntoView({block:'nearest',behavior:'instant'});}}
+function setNarrative(msg){$('narrative').textContent=msg;}
+function render(){
+ const s=snapshot();const active=s.i!==null;
+ $('varI').textContent=s.i??'—';$('varJ').textContent=s.j??'—';$('varTemp').textContent=s.temp??'—';$('varDone').textContent=`${s.completed}/4`;
+ $('tempSlot').textContent=s.temp??'—';$('tempSlot').classList.toggle('has-value',s.temp!==null);
+ let html='';
+ for(let p=1;p<=9;p++){
+  const completed=(p<=s.completed || p>=10-s.completed);
+  const left=active&&p===s.i; const right=active&&p===s.j;
+  html+=`<div class="cellblock" role="listitem" aria-label="Θέση ${p}, τιμή ${s.arr[p-1]}"><div class="cellindex">${p}</div><div class="tile ${completed?'completed':''} ${left?'left-active':''} ${right?'right-active':''} ${p===5?'center-fixed':''}" id="cell-${p}"><span class="coords">Π[${p}]</span><span class="value">${s.arr[p-1]}</span></div><div class="marker ${left?'left':''} ${right?'right':''}">${left?'i':right?'j':'·'}</div></div>`;
+ }
+ $('cells').innerHTML=html;
+ $('pairs').innerHTML=[1,2,3,4].map(i=>`<div class="pair-chip ${s.completed>=i?'done':active&&s.i===i?'current':''}">${i} ↔ ${10-i} ${s.completed>=i?'✓':''}</div>`).join('');
+ $('pairStatus').textContent=active?`Ενεργό ζεύγος: Π[${s.i}] ↔ Π[${s.j??'?'}] · Ολοκληρωμένα: ${s.completed}/4`:`4 ζεύγη · 9 θέσεις · 1 μεσαίο στοιχείο`;
+ stageHighlight(index<0?null:steps[index].line);
+ $('finishMessage').classList.toggle('visible',index>=0&&steps[index].finish===true);
+ $('finishMessage').textContent=index>=0&&steps[index].finish?'✓ Ο πίνακας έχει αντιστραφεί. Η μεσαία θέση Π[5] διατήρησε την αρχική της τιμή. Δοκίμασε «Αναίρεση» για να δεις ξανά την τελευταία αντιμετάθεση.':'';
+ updateControls();requestAnimationFrame(drawArc);
+}
+function drawArc(){
+ const s=snapshot(),svg=$('arch');const panel=$('arrayPanel');
+ const w=$('cells').getBoundingClientRect().width;
+ svg.setAttribute('viewBox',`0 0 ${w||600} 70`);svg.style.width=`${w||600}px`;
+ if(!s.i||!s.j){svg.innerHTML='';return;}
+ const a=$(`cell-${s.i}`),b=$(`cell-${s.j}`);
+ if(!a||!b)return;
+ const pr=panel.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+ const x1=ar.left-pr.left+ar.width/2,x2=br.left-pr.left+br.width/2;
+ svg.innerHTML=`<path d="M ${x1} 60 Q ${(x1+x2)/2} -9 ${x2} 60" stroke="#c026d3" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="6 5"/><circle cx="${x1}" cy="60" r="4.5" fill="#d97706"/><circle cx="${x2}" cy="60" r="4.5" fill="#c026d3"/>`;
+}
+function updateControls(){const end=index>=steps.length-1;
+ $('btnStep').disabled=animating||playing||end;
+ $('btnUndo').disabled=animating||playing||index<0;
+ $('btnAuto').disabled=false;$('btnAuto').textContent=playing?'⏸ Παύση':'▶ Αυτόματα';
+}
+function delay(ms,gen){return new Promise(resolve=>{pendingResolve=resolve;pending=setTimeout(()=>{pending=null;pendingResolve=null;resolve(gen===generation)},ms);});}
+function stop(){generation++;if(pending!==null){clearTimeout(pending);pending=null;}if(pendingResolve){pendingResolve(false);pendingResolve=null;}if(activeAnimation){try{activeAnimation.cancel()}catch(e){}activeAnimation=null;}if(activeGhost){activeGhost.remove();activeGhost=null;}playing=false;animating=false;const tempEl=$('tempSlot');if(tempEl)tempEl.style.color='';setNarrative(index<0?'Έτοιμο. Μπορείς να ξεκινήσεις ξανά.':steps[index].msg);render();}
+function duration(){return 1350-200*Number($('speed').value);}
+async function fly(from,to,value,gen){
+ if(reduced())return true;
+ const a=$(from),b=$(to);if(!a||!b)return true;
+ const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+ if(ar.width===0||br.width===0)return true;
+ const dx=br.left+br.width/2-(ar.left+ar.width/2),dy=br.top+br.height/2-(ar.top+ar.height/2);
+ const ghost=document.createElement('div');ghost.className='flying';ghost.textContent=String(value);
+ ghost.style.left=`${ar.left}px`;ghost.style.top=`${ar.top}px`;ghost.style.width=`${ar.width}px`;ghost.style.height=`${ar.height}px`;
+ $('flyLayer').appendChild(ghost);activeGhost=ghost;
+ let hideValue=a.querySelector('.value');if(!hideValue&&from==='tempSlot')a.style.color='transparent';if(hideValue)hideValue.style.visibility='hidden';
+ const lift=Math.min(62,Math.max(28,Math.abs(dx)*.10));
+ let anim=ghost.animate([{transform:'translate(0px,0px) scale(1)',opacity:1,offset:0},{transform:`translate(${dx*.5}px,${dy*.5-lift}px) scale(1.13)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.96)`,opacity:1,offset:1}],{duration:duration(),easing:'ease-in-out',fill:'forwards'});
+ activeAnimation=anim;
+ try{await anim.finished}catch(e){}
+ if(hideValue)hideValue.style.visibility='';if(from==='tempSlot')a.style.color='';
+ if(activeGhost===ghost){ghost.remove();activeGhost=null;}else ghost.remove();
+ if(activeAnimation===anim)activeAnimation=null;
+ return gen===generation;
+}
+async function advance(auto=false){
+ if(animating||index>=steps.length-1)return false;
+ const gen=generation;animating=true;updateControls();
+ const next=steps[index+1];setNarrative(next.msg);stageHighlight(next.line);
+ if(next.from){const ok=await fly(next.from,next.to,next.flyingValue,gen);if(!ok||gen!==generation){animating=false;updateControls();return false;}}
+ else if(auto){const ok=await delay(reduced()?10:Math.max(120,duration()*.28),gen);if(!ok||gen!==generation){animating=false;updateControls();return false;}}
+ if(gen!==generation){animating=false;updateControls();return false;}
+ index++;animating=false;render();setNarrative(next.msg);return true;
+}
+async function automatic(){if(playing){stop();return;}if(animating)return;
+ if(index>=steps.length-1)reset();playing=true;updateControls();const gen=generation;
+ while(playing&&gen===generation&&index<steps.length-1){const ok=await advance(true);if(!ok||!playing||gen!==generation)break;}
+ if(gen===generation){playing=false;updateControls();}
+}
+function reset(){stop();index=-1;render();setNarrative('Έτοιμο. Παρατήρησε τα συμμετρικά ζεύγη και πάτησε «Βήμα» ή «Αυτόματα».');}
+function newData(){stop();const pool=Array.from({length:90},(_,i)=>i+10);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}original=pool.slice(0,9);buildSteps();index=-1;render();setNarrative('Νέος πίνακας Π[9]. Προσπάθησε να προβλέψεις το τελικό αποτέλεσμα.');}
+function undo(){if(animating||playing||index<0)return;index--;render();setNarrative(index<0?'Επιστροφή στην αρχή.':`↶ Αναίρεση: ${steps[index].msg}`);}
+function toggleTheme(){theme=theme==='day'?'night':'day';document.body.classList.toggle('dark',theme==='night');$('btnTheme').textContent=theme==='day'?'🌙':'☀️';$('btnTheme').setAttribute('aria-label',theme==='day'?'Εναλλαγή σε Night Mode':'Εναλλαγή σε Day Mode');drawArc();}
+function toggleCode(){const hidden=$('leftPanel').classList.toggle('code-hidden');$('btnCode').textContent=hidden?'👁 Εμφάνιση':'👁 Απόκρυψη';$('btnCode').setAttribute('aria-expanded',String(!hidden));}
+function choose(q,val){answers[q]=Number(val);document.querySelectorAll(`[data-q="${q}"]`).forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v)===Number(val))));$('quizFeedback').textContent='';$('quizFeedback').className='quizfeedback';}
+function checkQuiz(){const box=$('quizFeedback');if(answers.center===null||answers.count===null){box.className='quizfeedback bad';box.textContent='Απάντησε πρώτα και στις δύο ερωτήσεις.';return;}
+ if(answers.center===5&&answers.count===4){box.className='quizfeedback good';box.textContent='✓ Σωστά! Το Π[5] μένει στη θέση του και γίνονται 4 αντιμεταθέσεις.';}
+ else{box.className='quizfeedback bad';box.textContent='Δοκίμασε ξανά. Σκέψου τα ζεύγη (1,9), (2,8), (3,7), (4,6).';}}
+function showModal(id){stop();const el=$(id);modalRestore=document.activeElement;el.classList.add('show');if(id==='editModal'){
+ $('editGrid').innerHTML=original.map((v,i)=>`<label for="edit${i}">Π[${i+1}]<input id="edit${i}" type="number" step="1" min="-999" max="999" required value="${v}" inputmode="numeric"></label>`).join('');$('editError').textContent='';}
+ requestAnimationFrame(()=>el.querySelector('input,button')?.focus());}
+function closeModal(id){$(id).classList.remove('show');(modalRestore instanceof HTMLElement?modalRestore:$('btnAuto')).focus();modalRestore=null;}
+function setEdited(e){e.preventDefault();const inputs=[...$('editGrid').querySelectorAll('input')];const nums=inputs.map(x=>Number(x.value));const bad=inputs.find((x,i)=>x.value.trim()===''||!Number.isSafeInteger(nums[i])||nums[i]<-999||nums[i]>999);
+ if(bad){$('editError').textContent='Χρειάζονται εννέα ακέραιες τιμές από −999 έως 999.';bad.focus();return;}
+ original=[...nums];buildSteps();index=-1;closeModal('editModal');render();setNarrative('Ο πίνακας ενημερώθηκε με τις δικές σου τιμές.');}
+function trapModal(e){const modal=document.querySelector('.modal.show');if(!modal)return;
+ if(e.key==='Escape'){e.preventDefault();if(modal.id==='editModal')closeModal('editModal');else closeModal('introModal');return;}
+ if(e.key!=='Tab')return;const fs=[...modal.querySelectorAll('button:not(:disabled), input:not(:disabled)')];if(!fs.length)return;
+ const first=fs[0],last=fs[fs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
+function onKey(e){trapModal(e);if(document.querySelector('.modal.show'))return;
+ const tgt=e.target;if(tgt instanceof HTMLElement&&['INPUT','TEXTAREA','SELECT'].includes(tgt.tagName))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
+ else if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();if(!playing)advance(false);}
+ else if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();undo();}}
+$('btnStep').addEventListener('click',()=>advance(false));$('btnAuto').addEventListener('click',automatic);$('btnUndo').addEventListener('click',undo);$('btnReset').addEventListener('click',reset);$('btnNew').addEventListener('click',newData);$('btnEdit').addEventListener('click',()=>showModal('editModal'));$('btnCode').addEventListener('click',toggleCode);$('btnTheme').addEventListener('click',toggleTheme);$('btnHelp').addEventListener('click',()=>showModal('introModal'));
+$('introStart').addEventListener('click',()=>closeModal('introModal'));$('editCancel').addEventListener('click',()=>closeModal('editModal'));$('editForm').addEventListener('submit',setEdited);
+$('checkQuiz').addEventListener('click',checkQuiz);document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.q,b.dataset.v)));window.addEventListener('keydown',onKey);window.addEventListener('resize',()=>requestAnimationFrame(drawArc));
+// Page always starts in Day Mode; no saved theme state is read.
+buildSteps();render();modalRestore=$('btnAuto');setTimeout(()=>$('introStart').focus(),60);
+</script>
+</body>
+</html>
