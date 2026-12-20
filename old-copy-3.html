@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <title>Πίνακας ΟΝ_ΑΓ – Διαδραστικό animation</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #e5e7eb;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+      position: relative;             /* για το floating animation */
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      color: #111827;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 18px;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #d1d5db;
+      color: #374151;
+    }
+
+    .btn-primary:disabled {
+      background: #9ca3af;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .container.no-code .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .panel {
+      background: #f9fafb;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 12px 14px 14px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: #111827;
+    }
+
+    /* Τρεις πίνακες δίπλα-δίπλα */
+    .tables-row {
+      display: flex;
+      gap: 8px; /* μικρή απόσταση */
+    }
+
+    .table-wrapper {
+      flex: 1;
+    }
+
+    .table-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      text-align: center;
+      color: #111827;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 3px 4px;
+      text-align: center;
+    }
+
+    th {
+      border-bottom: 1px solid #d1d5db;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: #f3f4f6;
+    }
+
+    .row-current {
+      background: #dbeafe !important;
+    }
+
+    .badge-gender {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-boy {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-girl {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .cell-on-ag {
+      min-height: 18px;
+    }
+
+    /* highlight + animation για αντιγραφή */
+    .cell-target {
+      outline: 2px solid #2563eb;
+      background: #dbeafe !important;
+    }
+
+    .cell-filled {
+      animation: popIn 0.4s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      60% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Floating "χαρτάκι" που ταξιδεύει από ΟΝ -> ΟΝ_ΑΓ */
+    .fly-label {
+      position: absolute;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f97316;
+      color: #fff;
+      font-size: 13px;
+      pointer-events: none;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(15,23,42,0.4);
+      transform: translate(0,0);
+      transition: transform 3s ease-in-out;  /* ΠΟΛΥ ΑΡΓΑ (3s) */
+    }
+
+    /* Μεταβλητές & επεξήγηση */
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 8px;
+    }
+
+    .var-card {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 6px 8px;
+    }
+
+    .var-label {
+      font-size: 11px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .var-value {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .var-value.positive {
+      color: #15803d;
+    }
+
+    .explanation {
+      background: #eff6ff;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      padding: 7px 8px;
+      font-size: 13px;
+      min-height: 60px;
+      color: #1f2933;
+    }
+
+    .status-bar {
+      margin-top: 5px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .status-bar span.ok {
+      color: #15803d;
+      font-weight: 600;
+    }
+    .status-bar span.done {
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    /* panel κώδικα – παράλληλα με τους πίνακες */
+
+    .code-panel {
+      background: #020617;
+      border-radius: 12px;
+      padding: 10px 12px 12px;
+      color: #e5e7eb;
+      font-family: "Fira Code", ui-monospace, Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 13px;
+      border: 1px solid #111827;
+    }
+
+    .code-panel.hidden {
+      display: none;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .code-header span {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    ol.code {
+      list-style: none;
+      margin: 0;
+      padding-left: 0;
+    }
+
+    .code-line {
+      padding: 2px 4px;
+      border-radius: 6px;
+      margin-bottom: 1px;
+      position: relative;
+    }
+
+    .code-line span.num {
+      display: inline-block;
+      width: 24px;
+      color: #6b7280;
+    }
+
+    .code-line.active {
+      background: rgba(37, 99, 235, 0.35);
+    }
+
+    .code-line.init { color: #22c55e; }
+    .code-line.loop { color: #60a5fa; }
+    .code-line.cond { color: #facc15; }
+    .code-line.assign { color: #f97316; }
+    .code-line.end { color: #e5e7eb; }
+
+    .credits {
+      margin-top: 14px;
+      text-align: right;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="root">
+  <h1>Δημιουργία πίνακα ΟΝ_ΑΓ (αγόρια)</h1>
+  <div class="subtitle">
+    Δεδομένοι οι πίνακες <strong>ΟΝ[10]</strong> (ονόματα) και <strong>Φ[10]</strong> (φύλο: 'Α' ή 'Κ'),
+    ο αλγόριθμος δημιουργεί τον πίνακα <strong>ΟΝ_ΑΓ</strong> που περιέχει μόνο τα ονόματα των αγοριών.
+  </div>
+
+  <div class="top-controls">
+    <button id="toggleCodeBtn" class="btn-outline">👁 Εμφάνιση κώδικα</button>
+    <button id="nextStepBtn" class="btn-primary">▶ Επόμενο βήμα</button>
+    <button id="autoBtn" class="btn-secondary">⏵ Αυτόματη εκτέλεση</button>
+    <button id="resetBtn" class="btn-secondary">⟲ Επαναφορά</button>
+  </div>
+
+  <div class="layout">
+    <!-- Αριστερά: 3 πίνακες + μεταβλητές -->
+    <div class="panel">
+      <h2>Πίνακες ΟΝ, Φ, ΟΝ_ΑΓ</h2>
+
+      <div class="tables-row">
+        <!-- ΟΝ -->
+        <div class="table-wrapper">
+          <div class="table-title">ΟΝ (ονόματα)</div>
+          <table>
+            <thead>
+              <tr><th>i</th><th>ΟΝ[i]</th></tr>
+            </thead>
+            <tbody id="tblONBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Φ -->
+        <div class="table-wrapper">
+          <div class="table-title">Φ (φύλο)</div>
+          <table>
+            <thead>
+              <tr><th>i</th><th>Φ[i]</th></tr>
+            </thead>
+            <tbody id="tblFBody"></tbody>
+          </table>
+        </div>
+
+        <!-- ΟΝ_ΑΓ -->
+        <div class="table-wrapper">
+          <div class="table-title">ΟΝ_ΑΓ (αγόρια)</div>
+          <table>
+            <thead>
+              <tr><th>κ</th><th>ΟΝ_ΑΓ[κ]</th></tr>
+            </thead>
+            <tbody id="tblONAGBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="var-grid">
+        <div class="var-card">
+          <div class="var-label">κ (πλήθος αγοριών)</div>
+          <div id="kVal" class="var-value">-</div>
+        </div>
+        <div class="var-card">
+          <div class="var-label">i (τρέχων μαθητής)</div>
+          <div id="iVal" class="var-value">-</div>
+        </div>
+        <div class="var-card">
+          <div class="var-label">Τρέχον όνομα</div>
+          <div id="nameVal" class="var-value">-</div>
+        </div>
+        <div class="var-card">
+          <div class="var-label">Τρέχον φύλο</div>
+          <div id="genderVal" class="var-value">-</div>
+        </div>
+      </div>
+
+      <div id="explanation" class="explanation">
+        Πάτησε <strong>«Επόμενο βήμα»</strong> για να ξεκινήσει η εκτέλεση του αλγορίθμου.
+      </div>
+
+      <div id="statusBar" class="status-bar">
+        Κατάσταση: πριν την έναρξη.
+      </div>
+    </div>
+
+    <!-- Δεξιά: κώδικας παράλληλα με τους πίνακες -->
+    <div id="codePanel" class="code-panel hidden">
+      <div class="code-header">
+        <span>Τμήμα αλγορίθμου (λύση)</span>
+        <span>Οι γραμμές φωτίζονται καθώς εκτελούνται.</span>
+      </div>
+      <ol class="code">
+        <li class="code-line init" data-line="1"><span class="num">(1)</span> κ &larr; 0</li>
+        <li class="code-line loop" data-line="2"><span class="num">(2)</span> Για i από 1 μέχρι 10</li>
+        <li class="code-line cond" data-line="3"><span class="num">(3)</span> &nbsp;&nbsp;Αν Φ[i] = 'Α' τότε</li>
+        <li class="code-line assign" data-line="4"><span class="num">(4)</span> &nbsp;&nbsp;&nbsp;&nbsp;κ &larr; κ + 1</li>
+        <li class="code-line assign" data-line="5"><span class="num">(5)</span> &nbsp;&nbsp;&nbsp;&nbsp;ΟΝ_ΑΓ[κ] &larr; ΟΝ[i]</li>
+        <li class="code-line end" data-line="6"><span class="num">(6)</span> &nbsp;&nbsp;Τέλος_αν</li>
+        <li class="code-line end" data-line="7"><span class="num">(7)</span> Τέλος_επανάληψης</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="credits">
+    Animation πίνακα ΟΝ_ΑΓ – για χρήση στην τάξη.
+  </div>
+</div>
+
+<script>
+  // Δεδομένα μαθητών
+  const students = [
+    { name: "Γιάννης", gender: "Α" },
+    { name: "Μαρία", gender: "Κ" },
+    { name: "Νίκος", gender: "Α" },
+    { name: "Ελένη", gender: "Κ" },
+    { name: "Πέτρος", gender: "Α" },
+    { name: "Άννα", gender: "Κ" },
+    { name: "Κώστας", gender: "Α" },
+    { name: "Σοφία", gender: "Κ" },
+    { name: "Δημήτρης", gender: "Α" },
+    { name: "Ιωάννα", gender: "Κ" },
+  ];
+  const N = students.length;
+
+  const tblONBody = document.getElementById("tblONBody");
+  const tblFBody = document.getElementById("tblFBody");
+  const tblONAGBody = document.getElementById("tblONAGBody");
+  const root = document.getElementById("root");
+
+  function buildTables() {
+    tblONBody.innerHTML = "";
+    tblFBody.innerHTML = "";
+    tblONAGBody.innerHTML = "";
+
+    for (let idx = 1; idx <= N; idx++) {
+      const s = students[idx - 1];
+
+      // ΟΝ
+      const trON = document.createElement("tr");
+      trON.dataset.index = idx;
+      const tdONi = document.createElement("td");
+      tdONi.textContent = idx;
+      const tdONname = document.createElement("td");
+      tdONname.textContent = s.name;
+      trON.appendChild(tdONi);
+      trON.appendChild(tdONname);
+      tblONBody.appendChild(trON);
+
+      // Φ
+      const trF = document.createElement("tr");
+      trF.dataset.index = idx;
+      const tdFi = document.createElement("td");
+      tdFi.textContent = idx;
+      const tdFv = document.createElement("td");
+      const spanF = document.createElement("span");
+      spanF.classList.add("badge-gender");
+      if (s.gender === "Α") spanF.classList.add("badge-boy");
+      else spanF.classList.add("badge-girl");
+      spanF.textContent = s.gender;
+      tdFv.appendChild(spanF);
+      trF.appendChild(tdFi);
+      trF.appendChild(tdFv);
+      tblFBody.appendChild(trF);
+
+      // ΟΝ_ΑΓ
+      const trAG = document.createElement("tr");
+      trAG.dataset.index = idx;
+      const tdAGk = document.createElement("td");
+      tdAGk.textContent = idx;
+      const tdAGv = document.createElement("td");
+      tdAGv.classList.add("cell-on-ag");
+      tdAGv.dataset.k = idx;
+      trAG.appendChild(tdAGk);
+      trAG.appendChild(tdAGv);
+      tblONAGBody.appendChild(trAG);
+    }
+  }
+
+  function getONRows() { return document.querySelectorAll("#tblONBody tr"); }
+  function getFRows() { return document.querySelectorAll("#tblFBody tr"); }
+  function getAGCells() { return document.querySelectorAll("#tblONAGBody td.cell-on-ag"); }
+
+  function highlightRow(i) {
+    const onRows = getONRows();
+    const fRows = getFRows();
+    onRows.forEach(r => r.classList.remove("row-current"));
+    fRows.forEach(r => r.classList.remove("row-current"));
+    if (i >= 1 && i <= N) {
+      onRows[i - 1].classList.add("row-current");
+      fRows[i - 1].classList.add("row-current");
+    }
+  }
+
+  function clearAGTargets() {
+    getAGCells().forEach(c => c.classList.remove("cell-target"));
+  }
+
+  // μεταβλητές κατάστασης
+  let k, i, phase, autoInterval, isAnimating = false;
+
+  const kVal = document.getElementById("kVal");
+  const iVal = document.getElementById("iVal");
+  const nameVal = document.getElementById("nameVal");
+  const genderVal = document.getElementById("genderVal");
+  const explanation = document.getElementById("explanation");
+  const statusBar = document.getElementById("statusBar");
+  const nextStepBtn = document.getElementById("nextStepBtn");
+  const autoBtn = document.getElementById("autoBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const toggleCodeBtn = document.getElementById("toggleCodeBtn");
+  const codePanel = document.getElementById("codePanel");
+
+  function updateVars() {
+    kVal.textContent = k === null ? "-" : k;
+    iVal.textContent = i === null ? "-" : i;
+    if (k !== null && k > 0) kVal.classList.add("positive");
+    else kVal.classList.remove("positive");
+
+    const cur = i && i >= 1 && i <= N ? students[i - 1] : null;
+    nameVal.textContent = cur ? cur.name : "-";
+    genderVal.textContent = cur ? cur.gender : "-";
+  }
+
+  function clearCodeHighlight() {
+    document.querySelectorAll(".code-line").forEach(li => li.classList.remove("active"));
+  }
+
+  function highlightLine(num) {
+    clearCodeHighlight();
+    const el = document.querySelector('.code-line[data-line="' + num + '"]');
+    if (el) el.classList.add("active");
+  }
+
+  function setStatus(text, kind) {
+    if (kind === "ok") {
+      statusBar.innerHTML = 'Κατάσταση: <span class="ok">' + text + '</span>';
+    } else if (kind === "done") {
+      statusBar.innerHTML = 'Κατάσταση: <span class="done">' + text + '</span>';
+    } else {
+      statusBar.textContent = "Κατάσταση: " + text;
+    }
+  }
+
+  function resetONAGValues() {
+    getAGCells().forEach(c => {
+      c.textContent = "";
+      c.classList.remove("cell-filled", "cell-target");
+    });
+  }
+
+  function resetAll() {
+    k = null;
+    i = null;
+    phase = 0;
+    isAnimating = false;
+    clearCodeHighlight();
+    highlightRow(null);
+    resetONAGValues();
+    updateVars();
+    explanation.innerHTML = 'Πάτησε <strong>«Επόμενο βήμα»</strong> για να ξεκινήσει η εκτέλεση του αλγορίθμου.';
+    setStatus("πριν την έναρξη.", null);
+    nextStepBtn.disabled = false;
+    clearAGTargets();
+    if (autoInterval) {
+      clearInterval(autoInterval);
+      autoInterval = null;
+      autoBtn.textContent = "⏵ Αυτόματη εκτέλεση";
+    }
+  }
+
+  // ΠΟΛΥ ΑΡΓΟ animation αντιγραφής
+  function animateCopy(iValIndex, kValIndex, callback) {
+    const onRows = getONRows();
+    const agCells = getAGCells();
+    clearAGTargets();
+
+    if (kValIndex < 1 || kValIndex > agCells.length) {
+      if (callback) callback();
+      return;
+    }
+
+    const srcCell = onRows[iValIndex - 1].children[1];   // όνομα στον ΟΝ
+    const targetCell = agCells[kValIndex - 1];
+
+    targetCell.classList.add("cell-target");
+
+    const srcRect = srcCell.getBoundingClientRect();
+    const tgtRect = targetCell.getBoundingClientRect();
+    const containerRect = root.getBoundingClientRect();
+
+    const fly = document.createElement("div");
+    fly.className = "fly-label";
+    fly.textContent = srcCell.textContent;
+
+    // αρχική θέση (πάνω από την πηγή)
+    fly.style.left = (srcRect.left - containerRect.left) + "px";
+    fly.style.top = (srcRect.top - containerRect.top) + "px";
+
+    root.appendChild(fly);
+
+    const dx = tgtRect.left - srcRect.left;
+    const dy = tgtRect.top - srcRect.top;
+
+    // ξεκινάει το ταξίδι σε επόμενο frame
+    requestAnimationFrame(() => {
+      fly.style.transform = "translate(" + dx + "px, " + dy + "px)";
+    });
+
+    fly.addEventListener("transitionend", () => {
+      // μόλις φτάσει, γράφουμε το όνομα στον ΟΝ_ΑΓ
+      targetCell.textContent = fly.textContent;
+      targetCell.classList.add("cell-filled");
+      targetCell.classList.remove("cell-target");
+      fly.remove();
+      if (callback) callback();
+    }, { once: true });
+  }
+
+  // Βηματική εκτέλεση
+  function step() {
+    if (isAnimating) return; // μην κάνεις άλλο βήμα όσο "πετάει" το όνομα
+
+    switch (phase) {
+      case 0: // κ <- 0
+        k = 0;
+        i = null;
+        highlightLine(1);
+        explanation.innerHTML = "Γραμμή <strong>(1)</strong>: Θέτουμε <strong>κ &larr; 0</strong>, δηλαδή δεν έχουμε καταχωρήσει ακόμη κανένα αγόρι στον πίνακα ΟΝ_ΑΓ.";
+        setStatus("αρχικοποίηση κ.", "ok");
+        phase = 1;
+        break;
+
+      case 1: // Για i από 1 μέχρι 10 (έλεγχος επανάληψης)
+        highlightLine(2);
+        if (i === null) i = 1;
+        if (i > N) {
+          clearCodeHighlight();
+          highlightLine(7);
+          explanation.innerHTML = "Γραμμή <strong>(7)</strong>: Τέλος_επανάληψης. Δεν υπάρχουν άλλοι μαθητές (i = " + i +
+            " &gt; " + N + "). Ο πίνακας <strong>ΟΝ_ΑΓ</strong> περιέχει όλα τα αγόρια.";
+          setStatus("ο αλγόριθμος ολοκληρώθηκε.", "done");
+          nextStepBtn.disabled = true;
+          if (autoInterval) {
+            clearInterval(autoInterval);
+            autoInterval = null;
+            autoBtn.textContent = "⏵ Αυτόματη εκτέλεση";
+          }
+          phase = 99;
+          break;
+        } else {
+          highlightRow(i);
+          const cur = students[i - 1];
+          explanation.innerHTML = "Γραμμή <strong>(2)</strong>: Εξετάζουμε τον/την μαθητή/μαθήτρια στη θέση <strong>i = " +
+            i + "</strong> (&laquo;" + cur.name + "&raquo;).";
+          setStatus("εκτέλεση επανάληψης για i = " + i + ".", "ok");
+          phase = 2;
+        }
+        break;
+
+      case 2: // Αν Φ[i] = 'Α' τότε
+        highlightLine(3);
+        const cur = students[i - 1];
+        if (cur.gender === "Α") {
+          explanation.innerHTML =
+            "Γραμμή <strong>(3)</strong>: Ελέγχουμε αν Φ[i] = 'Α'. Για τον/την <strong>" + cur.name +
+            "</strong> έχουμε Φ[" + i + "] = 'Α', άρα η συνθήκη είναι <strong>ΑΛΗΘΗΣ</strong> και μπαίνουμε στο σώμα του Αν.";
+          phase = 3;
+        } else {
+          explanation.innerHTML =
+            "Γραμμή <strong>(3)</strong>: Ελέγχουμε αν Φ[i] = 'Α'. Για τον/την <strong>" + cur.name +
+            "</strong> έχουμε Φ[" + i + "] = 'Κ', άρα η συνθήκη είναι <strong>ΨΕΥΔΗΣ</strong> και δεν θα καταχωρηθεί στον ΟΝ_ΑΓ.";
+          phase = 5; // πάμε στο Τέλος_αν
+        }
+        break;
+
+      case 3: // κ <- κ + 1
+        highlightLine(4);
+        k = k + 1;
+        explanation.innerHTML =
+          "Γραμμή <strong>(4)</strong>: Αυξάνουμε το πλήθος αγοριών: <strong>κ &larr; κ + 1</strong>. Τώρα κ = <strong>" +
+          k + "</strong>. Η επόμενη θέση του πίνακα ΟΝ_ΑΓ που θα γεμίσει είναι η κ.";
+        phase = 4;
+        break;
+
+      case 4: // ΟΝ_ΑΓ[κ] <- ΟΝ[i] με ΑΡΓΟ animation
+        highlightLine(5);
+        const cur2 = students[i - 1];
+        explanation.innerHTML =
+          "Γραμμή <strong>(5)</strong>: Δες προσεκτικά: το όνομα <strong>" + cur2.name +
+          "</strong> φεύγει αργά από τον πίνακα ΟΝ και ταξιδεύει μέχρι τη θέση <strong>ΟΝ_ΑΓ[" + k + "]</strong>.";
+        isAnimating = true;
+        animateCopy(i, k, () => {
+          isAnimating = false;
+        });
+        phase = 5;
+        break;
+
+      case 5: // Τέλος_αν και αύξηση i
+        highlightLine(6);
+        explanation.innerHTML =
+          "Γραμμή <strong>(6)</strong>: Τέλος_αν. Ολοκληρώνουμε τον έλεγχο για τον/την <strong>" +
+          students[i - 1].name +
+          "</strong> και στη συνέχεια αυξάνουμε το i για να περάσουμε στον επόμενο μαθητή.";
+        i = i + 1;
+        phase = 1; // πίσω στην επανάληψη
+        break;
+
+      default:
+        return;
+    }
+
+    updateVars();
+  }
+
+  function toggleAuto() {
+    if (autoInterval) {
+      clearInterval(autoInterval);
+      autoInterval = null;
+      autoBtn.textContent = "⏵ Αυτόματη εκτέλεση";
+      return;
+    }
+    autoBtn.textContent = "⏸ Παύση";
+    autoInterval = setInterval(() => {
+      if (phase === 99) {
+        clearInterval(autoInterval);
+        autoInterval = null;
+        autoBtn.textContent = "⏵ Αυτόματη εκτέλεση";
+      } else {
+        step();
+      }
+    }, 900);
+  }
+
+  // Εμφάνιση / απόκρυψη κώδικα
+  toggleCodeBtn.addEventListener("click", () => {
+    const hidden = codePanel.classList.toggle("hidden");
+    root.classList.toggle("no-code", hidden);
+    toggleCodeBtn.textContent = hidden ? "👁 Εμφάνιση κώδικα" : "🙈 Απόκρυψη κώδικα";
+  });
+
+  nextStepBtn.addEventListener("click", step);
+  autoBtn.addEventListener("click", toggleAuto);
+  resetBtn.addEventListener("click", resetAll);
+
+  // αρχικοποίηση
+  buildTables();
+  resetAll();
+</script>
+</body>
+</html>
