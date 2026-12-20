@@ -1,0 +1,3360 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Φυσαλίδα · Μαθαίνω ταξινόμηση σε Python</title>
+<style>
+:root {
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --bg-color: #f1f5f9;
+    --text-color: #0f172a;
+    --muted: #64748b;
+    --panel-bg: #ffffff;
+    --subtle-bg: #f8fafc;
+    --highlight-line: #fef08a;
+    --active-cell: #f59e0b;
+    --filled-cell: #10b981;
+    --danger: #ef4444;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --disabled-btn: #94a3b8;
+    --water-bg: linear-gradient(180deg, rgba(186,230,253,0.45) 0%, rgba(56,189,248,0.28) 100%);
+    --water-surface: #0ea5e9;
+    --tank-border: #94a3b8;
+    --code-kw: #1d4ed8;
+    --code-sym: #dc2626;
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --radius: 12px;
+
+    /* Μεταβλητές Εργαστηρίου (Καρτέλα 2) */
+    --compare-color: #f59e0b;
+    --swap-color: #ef4444;
+    --sorted-color: #10b981;
+    --pointer-color: #dc2626;
+    --error-bg: rgba(239, 68, 68, 0.11);
+    --error-border: #ef4444;
+    --error-text: #b91c1c;
+    --warn-bg: rgba(245, 158, 11, 0.13);
+    --warn-border: #f59e0b;
+    --warn-text: #92400e;
+    --success-bg: rgba(16, 185, 129, 0.12);
+    --success-text: #065f46;
+    --input-bg: #eff6ff;
+    --input-border: #3b82f6;
+}
+
+body.dark-mode {
+    --bg-color: #0b1120;
+    --text-color: #f1f5f9;
+    --muted: #94a3b8;
+    --panel-bg: #1e293b;
+    --subtle-bg: #0f172a;
+    --highlight-line: #ca8a04;
+    --border-color: #334155;
+    --border-strong: #475569;
+    --water-bg: linear-gradient(180deg, rgba(14,165,233,0.25) 0%, rgba(2,132,199,0.35) 100%);
+    --water-surface: #38bdf8;
+    --tank-border: #475569;
+    --code-kw: #60a5fa;
+    --code-sym: #f87171;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+
+    --pointer-color: #f87171;
+    --error-bg: rgba(239, 68, 68, 0.22);
+    --error-border: #f87171;
+    --error-text: #fecaca;
+    --warn-bg: rgba(245, 158, 11, 0.22);
+    --warn-border: #fbbf24;
+    --warn-text: #fde68a;
+    --success-bg: rgba(16, 185, 129, 0.22);
+    --success-text: #a7f3d0;
+    --input-bg: #0f172a;
+    --input-border: #60a5fa;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Tahoma, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: background-color 0.25s, color 0.25s;
+}
+
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, [role="button"]:focus-visible {
+    outline: 3px solid var(--active-cell) !important;
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+header {
+    background-color: var(--panel-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding: 9px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 64px;
+    flex-shrink: 0;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-title h1 {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text-color);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.header-actions {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.controls-area {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 7px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.83rem;
+    background-color: var(--panel-bg);
+    color: var(--text-color);
+    transition: transform 0.15s, background-color 0.15s, box-shadow 0.15s, filter 0.15s;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+button.primary {
+    background-color: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px rgba(59, 130, 246, 0.28);
+}
+
+button.primary:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(0.97);
+}
+
+button:active:not(:disabled) { transform: translateY(0); }
+
+button:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--subtle-bg);
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.slider-container input[type="range"] {
+    width: 78px;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.success-btn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border: none;
+    font-size: 0.86rem;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    animation: gentleGlow 2s infinite;
+}
+
+@keyframes gentleGlow {
+    0%, 100% { box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); }
+    50% { box-shadow: 0 4px 18px rgba(16, 185, 129, 0.65); }
+}
+
+#freeNav[aria-pressed="true"] {
+    border-color: var(--filled-cell);
+    color: #047857;
+    background: rgba(16, 185, 129, 0.1);
+}
+body.dark-mode #freeNav[aria-pressed="true"] { color: #6ee7b7; }
+
+/* =========================================================
+   MAIN LAYOUT
+   ========================================================= */
+.main-wrapper {
+    display: flex;
+    flex: 1;
+    padding: 12px;
+    gap: 12px;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.panel {
+    background: var(--panel-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    min-height: 0;
+}
+
+.panel-hdr {
+    background: var(--subtle-bg);
+    padding: 10px 14px;
+    font-weight: 800;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.88rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.col-theory { flex: 0 0 255px; }
+.col-code { flex: 1; min-width: 0; transition: flex 0.25s; }
+.col-viz {
+    flex: 1;
+    min-width: 0;
+    display: none;
+    flex-direction: column;
+    padding: 14px;
+    position: relative;
+}
+.col-output {
+    flex: 0 0 215px;
+    min-width: 200px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Καρτέλα 2: 3-στηλη διάταξη Εργαστηρίου */
+body.tab-2 .col-theory { display: none; }
+body.tab-2 .col-code { flex: 0 0 546px; max-width: 560px; }
+body.tab-2 .col-viz { display: flex; }
+body.tab-2 .col-output { display: flex; }
+
+/* =========================================================
+   STEPPER / TABS
+   ========================================================= */
+.tabs-wrapper {
+    background: var(--subtle-bg);
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+.progress-track {
+    height: 4px;
+    background: var(--border-color);
+    width: 100%;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--filled-cell));
+    width: 33.3%;
+    transition: width 0.35s ease;
+}
+
+.tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+}
+
+.tab {
+    flex: 1 1 130px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.84rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.tab:hover:not(.locked) {
+    background: rgba(59, 130, 246, 0.08);
+    color: var(--text-color);
+    transform: none;
+}
+
+.tab.active {
+    background: var(--panel-bg);
+    color: var(--primary);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.tab.done:not(.active) {
+    color: #059669;
+    background: rgba(16, 185, 129, 0.08);
+}
+body.dark-mode .tab.done:not(.active) { color: #6ee7b7; }
+
+.tab.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.tab-content {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 18px 20px;
+    position: relative;
+}
+
+.tab-content.active { display: flex; }
+#tab2 { padding: 0; overflow: hidden; }
+
+/* =========================================================
+   THEORY PANEL
+   ========================================================= */
+.theory-content {
+    padding: 14px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.theory-content h3 {
+    font-size: 0.9rem;
+    margin: 10px 0 4px;
+    color: var(--primary);
+}
+.theory-content h3:first-child { margin-top: 0; }
+.theory-content hr { margin: 12px 0; border: 0; border-top: 1px solid var(--border-color); }
+.about { margin-top: 14px; }
+.about summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.about p { margin: 8px 0; font-size: 0.8rem; color: var(--muted); }
+
+/* =========================================================
+   COMMON ELEMENTS
+   ========================================================= */
+.badge {
+    font-size: 0.72rem;
+    color: var(--primary);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-block;
+    background: rgba(59, 130, 246, 0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+
+.feedback {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--subtle-bg);
+    border: 1px solid var(--border-color);
+    line-height: 1.45;
+    margin: 10px 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.feedback.good {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.35);
+    border-left: 4px solid var(--filled-cell);
+    color: #065f46;
+}
+body.dark-mode .feedback.good { color: #6ee7b7; }
+
+.feedback.bad {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.35);
+    border-left: 4px solid var(--danger);
+    color: #991b1b;
+}
+body.dark-mode .feedback.bad { color: #fca5a5; }
+
+/* =========================================================
+   TAB 1: "BUBBLE TANK" DISCOVERY ARENA
+   ========================================================= */
+.intro-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.intro-hero h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.intro-hud {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--subtle-bg);
+    border: 1px solid var(--border-color);
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.step-dots {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    transition: transform 0.2s, background-color 0.2s;
+}
+.step-dot.done { background: var(--filled-cell); }
+.step-dot.current { background: var(--active-cell); transform: scale(1.25); }
+
+.intro-arena {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 20px;
+    align-items: start;
+    flex: 1;
+}
+
+.tank-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--subtle-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 14px 12px 16px;
+}
+
+.tank-caption {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.bubble-tank {
+    position: relative;
+    width: 156px;
+    height: 296px;
+    border: 3px solid var(--tank-border);
+    border-top: none;
+    border-radius: 0 0 24px 24px;
+    background: var(--water-bg);
+    box-shadow: inset 0 -10px 24px rgba(14, 165, 233, 0.14);
+    margin-left: 34px;
+}
+
+.bubble-tank::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--water-surface);
+    opacity: 0.85;
+}
+
+.tank-slot-idx {
+    position: absolute;
+    left: -42px;
+    width: 34px;
+    text-align: right;
+    font: 800 0.78rem Consolas, monospace;
+    color: var(--muted);
+    transform: translateY(-50%);
+}
+
+.tank-bubble {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 900 1.05rem Consolas, monospace;
+    color: #fff;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85) 0 10%, transparent 18%),
+                linear-gradient(145deg, #38bdf8, #0284c7 75%);
+    border: 2px solid rgba(255,255,255,0.85);
+    box-shadow: inset -4px -5px 10px rgba(0,0,0,0.2), 0 4px 10px rgba(2,132,199,0.25);
+    transition: top 0.3s ease, background 0.25s, box-shadow 0.25s, transform 0.2s;
+    z-index: 3;
+}
+
+.tank-bubble.pick {
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85) 0 10%, transparent 18%),
+                linear-gradient(145deg, #fbbf24, #d97706 75%);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28), 0 6px 14px rgba(217, 119, 6, 0.4);
+    transform: translateX(-50%) scale(1.08);
+    z-index: 6;
+}
+
+.tank-bubble.fixed {
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85) 0 10%, transparent 18%),
+                linear-gradient(145deg, #34d399, #059669 75%);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 6px 14px rgba(5, 150, 105, 0.35);
+}
+
+.intro-console {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.duel-card {
+    background: var(--subtle-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.duel-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 12px 0 14px;
+}
+
+.duel-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.duel-pill small {
+    font: 700 0.78rem Consolas, monospace;
+    color: var(--muted);
+}
+
+.duel-ball {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 900 1.25rem Consolas, monospace;
+    color: #fff;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.8) 0 10%, transparent 18%),
+                linear-gradient(145deg, #fbbf24, #d97706 78%);
+    box-shadow: 0 6px 14px rgba(217, 119, 6, 0.3);
+}
+
+.duel-vs {
+    font: 900 1.2rem Consolas, monospace;
+    color: var(--primary);
+    background: rgba(59, 130, 246, 0.12);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.choice-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.btn-swap-yes {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border: none;
+    padding: 11px 12px;
+    font-size: 0.9rem;
+}
+
+.btn-swap-no {
+    background: var(--panel-bg);
+    color: var(--text-color);
+    border: 2px solid var(--border-strong);
+    padding: 11px 12px;
+    font-size: 0.9rem;
+}
+
+.intro-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.mini-guide {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.guide-step {
+    background: var(--subtle-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.guide-step b {
+    display: block;
+    color: var(--primary);
+    margin-bottom: 3px;
+    font-size: 0.82rem;
+}
+
+/* =========================================================
+   TAB 2: FREE-EXPERIMENTATION LAB (CODE, VIZ, OUTPUT)
+   ========================================================= */
+.lab-panel-head {
+    padding: 10px 14px;
+    background: var(--subtle-bg);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.lab-panel-head strong {
+    font-size: 0.95rem;
+    color: var(--primary);
+}
+body.dark-mode .lab-panel-head strong { color: #93c5fd; }
+
+.btn-clear-code {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    border-radius: 6px;
+}
+
+.code-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 12px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.89rem;
+    line-height: 2.05;
+}
+
+.code-line {
+    padding: 2px 6px;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    transition: background-color 0.2s;
+}
+
+.code-line.active {
+    background: var(--highlight-line);
+    color: #0f172a;
+    font-weight: 700;
+}
+body.dark-mode .code-line.active,
+body.dark-mode .code-line.active .line-no { color: #ffffff !important; }
+
+.code-line.error-line {
+    background: var(--error-bg) !important;
+    color: var(--error-text) !important;
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 var(--error-border);
+}
+
+.line-no {
+    color: var(--muted);
+    margin-right: 8px;
+    user-select: none;
+    display: inline-block;
+    min-width: 18px;
+    text-align: right;
+}
+
+.kw { color: var(--code-kw); font-weight: 800; }
+.code-line.active .kw { color: inherit; }
+
+.code-input, .code-select {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text-color);
+    background: var(--input-bg);
+    border: 1.5px dashed var(--input-border);
+    border-radius: 5px;
+    padding: 2px 5px;
+    margin: 0 2px;
+    text-align: center;
+    vertical-align: baseline;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.code-input.num-sm { width: 46px; }
+.code-input.expr-md { width: 66px; }
+.code-input.expr-lg { width: 84px; }
+.python-hint { padding: 8px 12px; color: var(--muted); font-size: .79rem; border-bottom: 1px solid var(--border-color); line-height: 1.4; }
+.python-hint code { color: var(--code-kw); font-weight: 700; }
+.code-select.op-sel { width: 56px; cursor: pointer; }
+
+.code-input:hover:not(:disabled),
+.code-select:hover:not(:disabled) { border-style: solid; }
+
+.code-input:focus,
+.code-select:focus {
+    border-style: solid;
+    background: var(--panel-bg);
+}
+
+.code-input.invalid-field,
+.code-select.invalid-field {
+    background: var(--error-bg) !important;
+    border: 2px solid var(--error-border) !important;
+    color: var(--error-text) !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.24);
+}
+
+.code-input:disabled,
+.code-select:disabled {
+    opacity: 0.76;
+    cursor: not-allowed;
+}
+
+.code-line.active .code-input,
+.code-line.active .code-select {
+    color: #0f172a;
+    background: #ffffff;
+}
+body.dark-mode .code-line.active .code-input,
+body.dark-mode .code-line.active .code-select {
+    color: #f8fafc;
+    background: #0f172a;
+}
+
+.sync-expr {
+    font-weight: 700;
+    color: var(--primary);
+}
+body.dark-mode .sync-expr { color: #93c5fd; }
+.code-line.active .sync-expr { color: inherit; }
+
+/* Center Panel: Narrative, Vars + Presets, 3D Array */
+.narrative {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: rgba(139, 92, 246, 0.1);
+    border-left: 4px solid #8b5cf6;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    font-style: italic;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+
+.narrative.error {
+    background: var(--error-bg);
+    border-left-color: var(--error-border);
+    color: var(--error-text);
+    font-style: normal;
+    font-weight: 700;
+}
+
+.narrative.warning {
+    background: var(--warn-bg);
+    border-left-color: var(--warn-border);
+    color: var(--warn-text);
+    font-style: normal;
+    font-weight: 700;
+}
+
+.narrative.success {
+    background: var(--success-bg);
+    border-left-color: var(--sorted-color);
+    color: var(--success-text);
+    font-style: normal;
+    font-weight: 700;
+}
+
+.vars-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 7px 10px;
+    background: var(--subtle-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.var-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    font-family: Consolas, monospace;
+    font-weight: 700;
+}
+
+.var-pill strong { color: var(--primary); font-size: 0.85rem; }
+body.dark-mode .var-pill strong { color: #93c5fd; }
+.var-pill.counter { font-family: inherit; }
+
+.var-pill.var-error {
+    border-color: var(--error-border);
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+.var-pill.var-error strong { color: var(--error-text) !important; }
+
+.presets-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-left: auto;
+    align-items: center;
+}
+
+.preset-btn {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+}
+
+/* Arrays Wrapper (Vertical & Horizontal) */
+.arrays-wrapper {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    position: relative;
+    overflow: auto;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 50px 30px 40px 88px;
+    background: radial-gradient(var(--border-color) 1px, transparent 1px);
+    background-size: 22px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.viz-stage {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    min-width: max-content;
+}
+
+.array-board {
+    position: relative;
+    min-width: max-content;
+}
+
+.array-header {
+    font-weight: 800;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.96rem;
+    margin-bottom: 8px;
+    color: var(--primary);
+}
+
+.array-body {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    min-width: max-content;
+}
+
+.arrays-wrapper.orientation-vertical .array-body {
+    flex-direction: column;
+    gap: 0;
+}
+
+.arrays-wrapper.orientation-horizontal {
+    padding-left: 22px;
+    padding-right: 22px;
+}
+.arrays-wrapper.orientation-horizontal .viz-stage { gap: 18px; }
+.arrays-wrapper.orientation-horizontal .array-board { padding-top: 26px; }
+.arrays-wrapper.orientation-horizontal .array-header {
+    margin-bottom: 26px;
+    transform: translateY(-58px);
+}
+.arrays-wrapper.orientation-horizontal .array-body {
+    flex-direction: row;
+    gap: 8px;
+}
+
+.cell-wrapper {
+    position: relative;
+    margin: 0;
+    transition: transform 0.35s ease-in-out;
+    perspective: 900px;
+}
+.arrays-wrapper.orientation-vertical .cell-wrapper { width: 120px; height: 60px; }
+.arrays-wrapper.orientation-horizontal .cell-wrapper { width: 78px; height: 60px; }
+
+.cell {
+    width: 100%;
+    height: 50px;
+    margin-bottom: 10px;
+    position: relative;
+    background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04)),
+                linear-gradient(180deg, #60a5fa 0%, var(--primary) 55%, #1d4ed8 100%);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    border: 1px solid rgba(255,255,255,0.28);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35),
+                inset 0 -3px 6px rgba(0,0,0,0.22),
+                0 8px 18px rgba(30,41,59,0.18),
+                0 2px 4px rgba(0,0,0,0.12);
+    transform: rotateX(10deg);
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+    overflow: hidden;
+}
+.arrays-wrapper.orientation-horizontal .cell { padding: 0 6px; }
+.cell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.02) 55%, rgba(0,0,0,0.1));
+    pointer-events: none;
+}
+.cell::after {
+    content: "";
+    position: absolute;
+    left: 8px; right: 8px; top: 6px; height: 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.2);
+    filter: blur(1px);
+    pointer-events: none;
+}
+.cell > * { position: relative; z-index: 1; }
+
+.cell-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1.08rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 2px;
+    border-radius: 6px;
+    outline: none;
+    -moz-appearance: textfield;
+}
+.cell-input::-webkit-outer-spin-button,
+.cell-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.cell.editable { cursor: text; }
+.cell.editable:hover {
+    border-color: rgba(255,255,255,0.82);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45),
+                0 0 0 2px rgba(255,255,255,0.35),
+                0 10px 20px rgba(30,41,59,0.22);
+}
+.cell-input:focus {
+    background: rgba(15,23,42,0.28);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.8);
+}
+.cell-input:disabled,
+.cell-input[readonly] {
+    pointer-events: none;
+    cursor: default;
+    opacity: 1;
+}
+
+.cell-idx {
+    position: absolute;
+    z-index: 6;
+    font-size: 0.78rem;
+    color: var(--text-color);
+    opacity: 0.76;
+    font-weight: 800;
+    pointer-events: none;
+    font-family: Consolas, monospace;
+}
+.arrays-wrapper.orientation-vertical .cell-idx {
+    left: -34px;
+    top: 16px;
+    width: 28px;
+    text-align: right;
+}
+.arrays-wrapper.orientation-horizontal .cell-idx {
+    top: -19px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+}
+
+.comparing {
+    background: linear-gradient(180deg, #fbbf24 0%, var(--compare-color) 60%, #d97706 100%) !important;
+    transform: rotateX(10deg) scale(1.05);
+    z-index: 10;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 22px rgba(245,158,11,0.35);
+}
+
+.cell.sorted-ok {
+    background: linear-gradient(180deg, #34d399 0%, var(--sorted-color) 60%, #059669 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px rgba(16,185,129,0.35);
+}
+
+.cell.sorted-bad {
+    background: linear-gradient(180deg, #f87171 0%, #dc2626 60%, #991b1b 100%) !important;
+    border: 2px dashed #fef08a !important;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.35), 0 8px 18px rgba(239,68,68,0.35);
+}
+
+/* Κελί-φάντασμα (Εκτός Ορίων) */
+.ghost-cell-wrapper {
+    display: none;
+    position: relative;
+    margin: 0;
+}
+.ghost-cell-wrapper.visible { display: block; }
+.arrays-wrapper.orientation-vertical .ghost-cell-wrapper { width: 120px; height: 62px; }
+.arrays-wrapper.orientation-horizontal .ghost-cell-wrapper { width: 92px; height: 60px; }
+
+.ghost-cell {
+    width: 100%;
+    height: 52px;
+    border-radius: 10px;
+    border: 2.5px dashed var(--error-border);
+    background: var(--error-bg);
+    color: var(--error-text);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2px 4px;
+    font-weight: 800;
+    line-height: 1.15;
+    animation: ghostShake 0.45s ease-in-out 2, ghostPulse 1.3s ease-in-out 0.9s infinite;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.3);
+}
+.ghost-cell .ghost-title { font-size: 0.86rem; font-family: Consolas, monospace; }
+.ghost-cell .ghost-sub { font-size: 0.66rem; font-weight: 700; }
+.ghost-idx { color: var(--error-border) !important; opacity: 1 !important; }
+
+@keyframes ghostShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+@keyframes ghostPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 8px rgba(239,68,68,0.25); }
+    50% { transform: scale(1.04); box-shadow: 0 0 18px rgba(239,68,68,0.55); }
+}
+
+/* Προσωρινή μεταβλητή temp */
+.temp-side {
+    width: 104px;
+    flex: 0 0 104px;
+    padding-top: 40px;
+}
+.arrays-wrapper.orientation-horizontal .temp-side { width: 94px; flex-basis: 94px; }
+.temp-side .temp-caption {
+    text-align: center;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #8b5cf6;
+    margin-bottom: 6px;
+}
+
+.temp-box {
+    margin: 0;
+    min-height: 54px;
+    padding: 9px 10px;
+    border: 2px dashed #8b5cf6;
+    border-radius: 10px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(139, 92, 246, 0.06);
+    color: #8b5cf6;
+    transition: background 0.3s, justify-content 0.3s;
+}
+.temp-box .temp-label { font-family: Consolas, monospace; }
+.temp-box.filled {
+    background: #8b5cf6;
+    color: #fff;
+    border-style: solid;
+    justify-content: center;
+}
+.temp-box.filled .temp-label { display: none; }
+
+/* Ιπτάμενο κελί αντιμετάθεσης */
+.flying-cell {
+    position: fixed;
+    z-index: 9999;
+    background-color: var(--swap-color);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    pointer-events: none;
+}
+
+/* Δείκτες σύγκρισης & Γραμμή οριστικοποίησης */
+.pointer-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+}
+
+.comp-pointer {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: left 0.28s ease-out, top 0.28s ease-out, opacity 0.18s ease;
+}
+.comp-pointer.visible { opacity: 1; }
+
+.ptr-circle {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 5px;
+    border: 2px solid var(--pointer-color);
+    border-radius: 999px;
+    background: var(--panel-bg);
+    color: var(--pointer-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 900;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+    white-space: nowrap;
+}
+
+.ptr-symbol {
+    color: var(--pointer-color);
+    font-size: 1.3rem;
+    line-height: 1;
+    font-weight: 900;
+    margin: 0;
+}
+.arrays-wrapper.orientation-vertical .comp-pointer { flex-direction: row; gap: 5px; }
+.arrays-wrapper.orientation-horizontal .comp-pointer { flex-direction: column; gap: 2px; }
+
+.water-line {
+    position: absolute;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 12;
+    background: var(--water-surface);
+    box-shadow: 0 0 8px var(--water-surface);
+    border-radius: 2px;
+    transition: left 0.35s ease, top 0.35s ease, width 0.35s ease, height 0.35s ease, opacity 0.2s ease;
+}
+
+/* Right Panel: Output Log */
+.output-log {
+    flex: 1;
+    padding: 10px 12px;
+    overflow-y: auto;
+    font-family: Consolas, monospace;
+    font-size: 0.88rem;
+}
+
+.log-item {
+    border-bottom: 1px solid var(--border-color);
+    padding: 5px 0;
+}
+
+.log-item.log-error {
+    color: var(--error-text);
+    background: var(--error-bg);
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--error-border);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.log-item.log-success {
+    color: var(--success-text);
+    background: var(--success-bg);
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--sorted-color);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+.log-item.log-warn {
+    color: var(--warn-text);
+    background: var(--warn-bg);
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--warn-border);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+/* =========================================================
+   TAB 3: PRACTICE
+   ========================================================= */
+.practice-q {
+    background: var(--subtle-bg);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border-color);
+}
+
+.practice-q h3 { font-size: 1rem; color: var(--primary); margin-bottom: 8px; }
+.practice-q p, .practice-q label { font-size: 0.88rem; line-height: 1.5; }
+.practice-q select {
+    max-width: 100%;
+    display: block;
+    margin: 10px 0;
+    padding: 8px;
+    color: var(--text-color);
+    background: var(--panel-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+}
+
+.answer-array { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.answer-array label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+    font: 700 0.8rem Consolas, monospace;
+    color: var(--muted);
+}
+
+.p-input {
+    width: 54px;
+    text-align: center;
+    font-weight: 800;
+    padding: 7px;
+    border: 2px solid var(--border-strong);
+    border-radius: 7px;
+    background: var(--panel-bg);
+    color: var(--text-color);
+}
+
+.practice-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+
+/* Confetti micro-celebration */
+.confetti-piece {
+    position: fixed;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-height: 760px) and (min-width: 1201px) {
+    body.tab-2 .col-code { flex: 0 0 510px; max-width: 520px; }
+    .arrays-wrapper { padding-top: 40px; padding-bottom: 24px; }
+}
+
+@media (max-width: 1200px) {
+    body { height: auto; min-height: 100dvh; overflow: auto; }
+    .main-wrapper { flex-wrap: wrap; overflow: visible; height: auto; }
+    .col-theory { flex: 1 1 100%; max-height: 230px; }
+    .col-code { flex: 1 1 100%; max-width: 100% !important; }
+    body.tab-2 .col-code { flex: 1 1 100%; max-width: 100% !important; min-height: 440px; }
+    body.tab-2 .col-viz { flex: 1 1 100%; min-height: 520px; }
+    body.tab-2 .col-output { flex: 1 1 100%; min-height: 180px; }
+}
+
+@media (max-width: 780px) {
+    .intro-arena { grid-template-columns: 1fr; }
+    .mini-guide { grid-template-columns: 1fr; }
+    .presets-group { margin-left: 0; width: 100%; }
+}
+
+@media (max-width: 600px) {
+    .main-wrapper { padding: 8px; }
+    .tab-content { padding: 12px; }
+    #tab2 { padding: 0; }
+    .choice-row { grid-template-columns: 1fr; }
+    .code-content { font-size: 0.78rem; padding: 10px 8px; }
+    .code-input.num-sm { width: 38px; }
+    .code-input.expr-md { width: 54px; }
+    .code-input.expr-lg { width: 78px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}
+</style>
+</head>
+<body class="tab-1">
+
+<!-- ΕΠΙΚΕΦΑΛΙΔΑ -->
+<header>
+    <div class="header-title">
+        <h1>🫧 Ταξινόμηση Φυσαλίδας · Python</h1>
+    </div>
+    <div class="header-actions">
+        <button id="btnGlobalNext" class="success-btn" style="display:none;"></button>
+
+        <!-- Χειριστήρια Εργαστηρίου (εμφανίζονται μόνο στην Καρτέλα 2) -->
+        <div class="controls-area" id="labControls" style="display:none;">
+            <button onclick="toggleOrder()" id="btnOrder" aria-label="Αλλαγή σε φθίνουσα ταξινόμηση">📈 Αύξουσα</button>
+            <button onclick="toggleOrientation()" id="btnOrientation" aria-label="Αλλαγή σε οριζόντια αναπαράσταση">↕️ Κάθετα</button>
+            <button onclick="resetSim()" id="btnReset">🔄 Αρχή</button>
+            <button onclick="play()" id="btnPlay" class="primary">▶️ Αυτόματη</button>
+            <button onclick="step()" id="btnStep">Βήμα ⏩</button>
+            <button onclick="undo()" id="btnUndo" disabled>⏪ Αναίρεση</button>
+            <div class="slider-container">
+                <label for="speedSlider">🐢</label>
+                <input type="range" min="50" max="1500" value="800" id="speedSlider"
+                       oninput="updateSpeed()" aria-label="Ταχύτητα εκτέλεσης">
+                <span aria-hidden="true">🚀</span>
+            </div>
+        </div>
+
+        <button onclick="toggleFreeNavigation()" id="freeNav" aria-pressed="false">🔓 Ελεύθερη πλοήγηση</button>
+        <button onclick="toggleTheme()" id="btnTheme" aria-label="Αλλαγή φωτεινού ή σκούρου θέματος">🌙</button>
+    </div>
+</header>
+
+<!-- ΚΥΡΙΟ ΠΕΡΙΒΑΛΛΟΝ -->
+<div class="main-wrapper">
+
+    <!-- ΣΤΗΛΗ 1: ΘΕΩΡΙΑ (Καρτέλες 1 & 3) -->
+    <aside class="panel col-theory" aria-label="Θεωρία και οδηγίες">
+        <div class="panel-hdr">📚 Το πρόβλημα</div>
+        <div class="theory-content">
+            <h3>Η αποστολή μας</h3>
+            <p>Να ταξινομήσουμε τα στοιχεία μιας λίστας <code>P</code> έξι θέσεων σε <strong>αύξουσα σειρά</strong>, συγκρίνοντας και αντιμεταθέτοντας γειτονικές τιμές.</p>
+            <hr>
+            <h3>Ο κανόνας</h3>
+            <p>Συγκρίνουμε τις τιμές στις θέσεις <strong>P[j-1] και P[j]</strong>. Αν P[j-1] &gt; P[j], τις αντιμεταθέτουμε.</p>
+            <p>Ξεκινάμε από το κάτω ζευγάρι και ανεβαίνουμε προς την επιφάνεια.</p>
+            <hr>
+            <h3>Στην Python</h3>
+            <p>Οι μη αρνητικοί δείκτες της λίστας είναι <strong>0 έως 5</strong>. Η <code>range(start, stop, step)</code> δεν περιλαμβάνει το <code>stop</code>. Η Python επιτρέπει και αρνητικούς δείκτες, π.χ. <code>P[-1]</code> για το τελευταίο στοιχείο.</p>
+            <hr>
+            <h3>Τι σημαίνει «πέρασμα»;</h3>
+            <p>Ένα πέρασμα περιλαμβάνει διαδοχικές συγκρίσεις γειτονικών τιμών, από το τέλος του μη ταξινομημένου τμήματος προς την αρχή του.</p>
+            <details class="about">
+                <summary>Σχετικά και οδηγίες</summary>
+                <p><b>Δημιουργοί:</b> Δημήτρης Γιακοβής · Ευτυχία Δουφέκα.</p>
+                <p><b>Για μαθητές Β–Γ΄ Λυκείου.</b> Προαπαιτούνται λίστες, δείκτες, ανάθεση, <code>if</code> και <code>for</code> στην Python.</p>
+                <p><b>Στόχοι:</b> να αναγνωρίζεις πότε απαιτείται αντιμετάθεση, να εκτελείς ένα πέρασμα, να εξηγείς τα όρια των επαναλήψεων και να διακρίνεις συγκρίσεις από αντιμεταθέσεις.</p>
+                <p>Η πρόοδος διατηρείται όσο η σελίδα παραμένει ανοιχτή. Η εφαρμογή λειτουργεί χωρίς σύνδεση.</p>
+            </details>
+        </div>
+    </aside>
+
+    <!-- ΣΤΗΛΗ 2: ΚΑΡΤΕΛΕΣ & ΠΕΡΙΕΧΟΜΕΝΟ -->
+    <main class="panel col-code" id="colCode">
+        <div class="tabs-wrapper">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="tabs" id="tabs" role="tablist" aria-label="Βήματα εκμάθησης"></div>
+        </div>
+
+        <!-- ΚΑΡΤΕΛΑ 1: ΑΝΑΚΑΛΥΠΤΩ (Στήλη Φυσαλίδων) -->
+        <section class="tab-content active" id="tab1">
+            <div class="intro-hero">
+                <div>
+                    <div class="badge">ΒΗΜΑ 1 · ΑΠΟΣΤΟΛΗ ΕΠΙΦΑΝΕΙΑΣ</div>
+                    <h2>Ανέβασε τη μικρότερη φυσαλίδα στην κορυφή!</h2>
+                </div>
+                <div class="intro-hud">
+                    <div class="hud-pill" aria-label="Πρόοδος συγκρίσεων">
+                        <span>Πέρασμα:</span>
+                        <span class="step-dots" id="introDots"></span>
+                    </div>
+                    <div class="hud-pill" id="introStreak">🔥 Σερί: 0</div>
+                </div>
+            </div>
+
+            <div class="intro-arena">
+                <!-- Αριστερά: Στήλη Φυσαλίδων -->
+                <div class="tank-card">
+                    <div class="tank-caption">🫧 Στήλη Λίστας P[0..5]</div>
+                    <div class="bubble-tank" id="introTank" aria-label="Λίστα έξι φυσαλίδων"></div>
+                </div>
+
+                <!-- Δεξιά: Διαδραστική Κονσόλα Σύγκρισης -->
+                <div class="intro-console">
+                    <div class="duel-card">
+                        <div style="font-size:0.84rem; color:var(--muted); margin-bottom:4px;">
+                            Αύξουσα σειρά: η μικρότερη τιμή πρέπει να ανέβει πιο ψηλά!
+                        </div>
+                        <h3 id="pairQuestion" style="font-size:1rem; color:var(--text-color);"></h3>
+
+                        <div class="duel-stage" id="duelStage">
+                            <div class="duel-pill">
+                                <small id="duelTopLbl">P[4]</small>
+                                <div class="duel-ball" id="duelTopVal">26</div>
+                            </div>
+                            <div class="duel-vs">&gt;</div>
+                            <div class="duel-pill">
+                                <small id="duelBotLbl">P[5]</small>
+                                <div class="duel-ball" id="duelBotVal">11</div>
+                            </div>
+                        </div>
+
+                        <div class="choice-row" id="introChoices">
+                            <button id="yes" class="btn-swap-yes" onclick="predict(true)">🔄 Ναι, Αντιμετάθεση!</button>
+                            <button id="no" class="btn-swap-no" onclick="predict(false)">✋ Όχι, Μένουν Έτσι</button>
+                        </div>
+
+                        <div class="feedback" id="introFeedback" aria-live="polite">
+                            Ξεκινάμε από τον πάτο (P[4] και P[5]). Κάνε την πρώτη σου πρόβλεψη!
+                        </div>
+
+                        <div class="intro-actions">
+                            <button id="introNextBtn" class="primary" onclick="introNext()" disabled>Επόμενη σύγκριση →</button>
+                            <button onclick="intro(true)">🎲 Νέοι αριθμοί</button>
+                        </div>
+                    </div>
+
+                    <div class="mini-guide">
+                        <div class="guide-step">
+                            <b>1. Σύγκριση</b>
+                            Εξετάζουμε δύο γειτονικές φυσαλίδες από κάτω προς τα πάνω.
+                        </div>
+                        <div class="guide-step">
+                            <b>2. Ανάδυση</b>
+                            Αν η πάνω είναι μεγαλύτερη, αλλάζουν θέση. Η μικρότερη «ανεβαίνει».
+                        </div>
+                        <div class="guide-step">
+                            <b>3. Οριστική θέση</b>
+                            Μετά από 5 συγκρίσεις, η P[0] κλειδώνει με τη μικρότερη τιμή!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ΚΑΡΤΕΛΑ 2: ΚΑΤΑΣΚΕΥΑΖΩ & ΕΚΤΕΛΩ (Ελεύθερο Εργαστήριο) -->
+        <section class="tab-content" id="tab2">
+            <div class="lab-panel-head">
+                <strong>Αλγόριθμος ευθείας ανταλλαγής · Python</strong>
+                <button id="btnClearCode" class="btn-clear-code" onclick="clearCodeFields()" title="Καθαρισμός όλων των πεδίων του κώδικα">🧹 Καθαρισμός</button>
+            </div>
+            <div class="python-hint">Δείκτες: <b>0–5</b> · <code>range(start, stop, step)</code>: το <b>stop</b> δεν περιλαμβάνεται. Μπορείς να χρησιμοποιήσεις <code>len(P)</code>.</div>
+            <div class="code-content" id="codeContainer"></div>
+        </section>
+
+        <!-- ΚΑΡΤΕΛΑ 3: ΕΞΑΣΚΗΣΗ -->
+        <section class="tab-content" id="tab3">
+            <div class="badge">ΒΗΜΑ 3 · ΕΛΕΓΧΩ ΤΗΝ ΚΑΤΑΝΟΗΣΗ ΜΟΥ</div>
+            <h2 style="margin-bottom:14px; font-size:1.15rem;">Δοκιμάζω μόνος μου</h2>
+
+            <div class="practice-q">
+                <h3>1. Εκτελώ ένα πέρασμα</h3>
+                <p>Η λίστα P έχει τιμές <strong>[6, 3, 5, 2, 4, 1]</strong>. Συμπλήρωσε τη λίστα μετά το πρώτο πέρασμα της κλασικής φυσαλίδας, σε αύξουσα σειρά (από τους δείκτες 4–5 προς την αρχή).</p>
+                <div class="answer-array">
+                    <label>P[0]<input type="number" id="pass0" class="p-input" oninput="invalidatePractice(1)"></label>
+                    <label>P[1]<input type="number" id="pass1" class="p-input" oninput="invalidatePractice(1)"></label>
+                    <label>P[2]<input type="number" id="pass2" class="p-input" oninput="invalidatePractice(1)"></label>
+                    <label>P[3]<input type="number" id="pass3" class="p-input" oninput="invalidatePractice(1)"></label>
+                    <label>P[4]<input type="number" id="pass4" class="p-input" oninput="invalidatePractice(1)"></label>
+                    <label>P[5]<input type="number" id="pass5" class="p-input" oninput="invalidatePractice(1)"></label>
+                </div>
+                <button class="primary" onclick="checkPractice(1)">Έλεγχος</button>
+                <div id="p1-feed" class="feedback" hidden aria-live="polite"></div>
+            </div>
+
+            <div class="practice-q">
+                <h3>2. Εξηγώ το αποτέλεσμα</h3>
+                <label for="p2-ans">Ποια πρόταση ισχύει μετά από ένα πλήρες πρώτο πέρασμα σε αύξουσα σειρά;</label>
+                <select id="p2-ans" onchange="invalidatePractice(2)">
+                    <option value="">Επιλογή…</option>
+                    <option value="all">Ολόκληρη η λίστα είναι οπωσδήποτε ταξινομημένη.</option>
+                    <option value="first">Η P[0] έχει οριστική τιμή· η υπόλοιπη λίστα μπορεί να μην είναι ταξινομημένη.</option>
+                    <option value="only">Ακριβώς μία τιμή, και καμία άλλη, βρίσκεται στη σωστή θέση.</option>
+                </select>
+                <button class="primary" onclick="checkPractice(2)">Έλεγχος</button>
+                <div id="p2-feed" class="feedback" hidden aria-live="polite"></div>
+            </div>
+
+            <div class="practice-q">
+                <h3>3. Μετρώ συγκρίσεις</h3>
+                <label for="p3-ans">Πόσες συγκρίσεις γειτονικών τιμών κάνει συνολικά η κλασική εκδοχή για έξι στοιχεία;</label>
+                <div class="practice-row">
+                    <input id="p3-ans" type="number" class="p-input" oninput="invalidatePractice(3)">
+                    <button class="primary" onclick="checkPractice(3)">Έλεγχος</button>
+                </div>
+                <div id="p3-feed" class="feedback" hidden aria-live="polite"></div>
+            </div>
+
+            <div id="final-congrats" class="feedback good" hidden aria-live="polite">
+                🎉 Μπράβο! Ολοκλήρωσες όλες τις δραστηριότητες της βασικής φυσαλίδας. Εξήγησε τώρα γιατί κάθε πέρασμα χρειάζεται μία σύγκριση λιγότερη.
+            </div>
+
+            <details class="practice-q">
+                <summary style="font-weight:800; color:var(--primary); cursor:pointer;">🌟 Προαιρετική επέκταση: φθίνουσα σειρά και ονόματα</summary>
+                <p style="margin-top:10px;">Με την ίδια διαδρομή από το τέλος προς την αρχή, αλλά με συνθήκη <b>P[j-1] &lt; P[j]</b>, ταξινομούμε τη λίστα [12, 45, 8, 22, 90, 3].</p>
+                <div style="margin-top:10px;">
+                    <label for="extraMax">Ποια τιμή θα βρίσκεται στην P[0] μετά το πρώτο πέρασμα;</label>
+                    <div class="practice-row">
+                        <input id="extraMax" type="number" class="p-input" oninput="clearExtra('max')">
+                        <button onclick="checkExtra('max')">Έλεγχος</button>
+                    </div>
+                    <div id="extraMaxFeed" class="feedback" hidden aria-live="polite"></div>
+                </div>
+                <div style="margin-top:12px;">
+                    <label for="extraType">Τι τύπου είναι η τιμή που αποθηκεύει η <code>temp</code> όταν η λίστα περιέχει ονόματα;</label>
+                    <select id="extraType" onchange="clearExtra('type')">
+                        <option value="">Επιλογή…</option>
+                        <option>int</option>
+                        <option>float</option>
+                        <option>str</option>
+                        <option>bool</option>
+                    </select>
+                    <button onclick="checkExtra('type')">Έλεγχος</button>
+                    <div id="extraTypeFeed" class="feedback" hidden aria-live="polite"></div>
+                </div>
+            </details>
+        </section>
+    </main>
+
+    <!-- ΣΤΗΛΗ 3: ΟΠΤΙΚΟΠΟΙΗΣΗ ΕΡΓΑΣΤΗΡΙΟΥ (Μόνο στην Καρτέλα 2) -->
+    <section class="panel col-viz" id="vizPanel" aria-label="Οπτικοποίηση ταξινόμησης">
+        <div class="narrative" id="narrativeBox" role="status" aria-live="polite" aria-atomic="true">
+            Συμπλήρωσε τα κενά του κώδικα Python, άλλαξε αν θέλεις τις τιμές της λίστας και πάτησε εκτέλεση.
+        </div>
+
+        <!-- Ζωντανή μπάρα μεταβλητών, μετρητών & έτοιμων σεναρίων -->
+        <div class="vars-strip" aria-label="Τρέχουσες τιμές μεταβλητών, μετρητές και σενάρια δεδομένων">
+            <span class="var-pill" id="pill-i">i = <strong id="var-i">-</strong></span>
+            <span class="var-pill" id="pill-j">j = <strong id="var-j">-</strong></span>
+            <span class="var-pill counter">Συγκρίσεις: <strong id="var-cmps">0</strong></span>
+            <span class="var-pill counter">Αντιμεταθέσεις: <strong id="var-swaps">0</strong></span>
+            <div class="presets-group" aria-label="Έτοιμα σενάρια λίστας">
+                <button class="preset-btn" onclick="applyPreset('random')">🎲 Τυχαία</button>
+                <button class="preset-btn" onclick="applyPreset('sorted')">⬆️ Ταξινομημένος</button>
+                <button class="preset-btn" onclick="applyPreset('reverse')">⬇️ Αντίστροφος</button>
+                <button class="preset-btn" onclick="applyPreset('equal')">🟰 Ίδια</button>
+            </div>
+        </div>
+
+        <div class="arrays-wrapper" id="arraysContainer"></div>
+    </section>
+
+    <!-- ΣΤΗΛΗ 4: ΟΘΟΝΗ ΕΞΟΔΟΥ (Μόνο στην Καρτέλα 2) -->
+    <aside class="panel col-output" id="outputPanel" aria-label="Οθόνη εξόδου">
+        <div class="panel-hdr">📺 Οθόνη Εξόδου</div>
+        <div class="output-log" id="outputLog" role="log" aria-live="polite" aria-relevant="additions"></div>
+    </aside>
+
+</div>
+
+<script>
+'use strict';
+
+// =========================================================================
+// ΚΟΙΝΕΣ ΣΤΑΘΕΡΕΣ, ΒΟΗΘΗΤΙΚΑ, ΘΕΜΑ & ΠΛΟΗΓΗΣΗ 3 ΚΑΡΤΕΛΩΝ
+// =========================================================================
+const $ = id => document.getElementById(id);
+const INITIAL = [42, 17, 35, 8, 26, 11];
+const TITLES = ['1. Ανακαλύπτω', '2. Κατασκευάζω & Εκτελώ', '3. Εξάσκηση'];
+const SIZE = 6;
+const MAX_STEPS = 400;
+
+let currentTab = 1;
+let earnedTabs = [1];
+let completedTabs = new Set();
+let freeNavigation = false;
+
+const compareNum = (a, b) => a - b;
+const escapeHtml = s => String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch (_) { return null; }
+}
+function safeStorageSet(key, val) {
+    try { localStorage.setItem(key, val); } catch (_) {}
+}
+
+function toggleTheme() {
+    const dark = document.body.classList.toggle('dark-mode');
+    $('btnTheme').textContent = dark ? '☀️' : '🌙';
+    safeStorageSet('bubbleLuTheme', dark ? 'dark' : 'light');
+}
+
+function randomNumbers() {
+    return Array.from({ length: SIZE }, () => 10 + Math.floor(Math.random() * 89));
+}
+
+function getUnlockedTabs() {
+    return freeNavigation ? [1, 2, 3] : earnedTabs;
+}
+
+function renderTabs() {
+    const unlocked = getUnlockedTabs();
+    $('tabs').innerHTML = TITLES.map((s, k) => {
+        const idx = k + 1;
+        const isUnlocked = unlocked.includes(idx);
+        const isDone = completedTabs.has(idx);
+        const icon = isDone ? '✓' : (isUnlocked ? '' : '🔒');
+        return `<button class="tab ${currentTab === idx ? 'active' : ''} ${isDone ? 'done' : ''} ${isUnlocked ? '' : 'locked'}"
+            role="tab"
+            aria-selected="${currentTab === idx ? 'true' : 'false'}"
+            ${isUnlocked ? '' : 'disabled'}
+            aria-current="${currentTab === idx ? 'step' : 'false'}"
+            onclick="switchTab(${idx})">${icon ? `<span>${icon}</span>` : ''}${s}</button>`;
+    }).join('');
+    const pct = currentTab === 1 ? '33.3%' : (currentTab === 2 ? '66.6%' : '100%');
+    $('progressFill').style.width = pct;
+}
+
+function showLevelUp(targetTab, text) {
+    const b = $('btnGlobalNext');
+    b.textContent = text;
+    b.onclick = () => unlockAndGo(targetTab);
+    b.style.display = 'inline-flex';
+}
+
+function hideLevelUp() {
+    $('btnGlobalNext').style.display = 'none';
+}
+
+function toggleFreeNavigation() {
+    freeNavigation = !freeNavigation;
+    const btn = $('freeNav');
+    btn.setAttribute('aria-pressed', freeNavigation ? 'true' : 'false');
+    btn.textContent = freeNavigation ? '🔓 Ελεύθερη πλοήγηση ✓' : '🔓 Ελεύθερη πλοήγηση';
+    if (!freeNavigation && !earnedTabs.includes(currentTab)) {
+        switchTab(earnedTabs[earnedTabs.length - 1]);
+    } else {
+        renderTabs();
+    }
+}
+
+function unlockAndGo(t) {
+    if (!earnedTabs.includes(t)) earnedTabs.push(t);
+    switchTab(t);
+}
+
+function celebrate() {
+    if (reduced()) return;
+    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+    for (let i = 0; i < 28; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.background = colors[i % colors.length];
+        p.style.left = `${20 + Math.random() * 60}vw`;
+        p.style.top = '-10px';
+        document.body.appendChild(p);
+        const dx = (Math.random() - 0.5) * 180;
+        const dy = 240 + Math.random() * 340;
+        const anim = p.animate([
+            { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) rotate(${360 + Math.random() * 360}deg)`, opacity: 0 }
+        ], { duration: 1100 + Math.random() * 600, easing: 'cubic-bezier(0.2, 0.8, 0.4, 1)' });
+        anim.onfinish = () => p.remove();
+    }
+}
+
+function feedback(id, ok, text) {
+    const e = $(id);
+    e.hidden = false;
+    e.className = 'feedback ' + (ok ? 'good' : 'bad');
+    e.textContent = text;
+}
+
+function switchTab(t) {
+    if (!getUnlockedTabs().includes(t)) return;
+    cancelIntro();
+    cancelLabExecution();
+    hideLevelUp();
+
+    currentTab = t;
+    document.body.classList.remove('tab-1', 'tab-2', 'tab-3');
+    document.body.classList.add('tab-' + t);
+    [1, 2, 3].forEach(k => $('tab' + k).classList.toggle('active', k === t));
+    $('labControls').style.display = t === 2 ? 'flex' : 'none';
+    renderTabs();
+
+    if (t === 1) {
+        introRender();
+        if (introComplete) showLevelUp(2, 'Συνέχεια: Κατασκευή & Εκτέλεση →');
+    } else if (t === 2) {
+        if (!labInitialized) {
+            initLab();
+        } else {
+            if (!labArrayEdited && labStepIdx === -1) {
+                labOriginalData = [...introBase];
+                labData = [...labOriginalData];
+                labData.forEach((v, idx) => setCellValue(idx, v));
+                syncPythonList();
+                if (getEmptyCodeKeys().length === 0) calcSteps();
+            }
+            requestAnimationFrame(repositionCurrentVisualMarkers);
+        }
+        if (completedTabs.has(2)) showLevelUp(3, 'Συνέχεια: Εξάσκηση →');
+    }
+}
+
+// =========================================================================
+// ΚΑΡΤΕΛΑ 1: "BUBBLE TANK" DISCOVERY ARENA (ΑΠΟ bubble-sort-lu_4.html)
+// =========================================================================
+let introBase = [...INITIAL];
+let introData = [...INITIAL];
+let introIndex = 5;
+let introReady = false;
+let introComplete = false;
+let introBusy = false;
+let introEpoch = 0;
+let introAnimations = [];
+let introStreak = 0;
+
+function cancelIntro() {
+    introEpoch++;
+    introAnimations.forEach(a => a.cancel());
+    introAnimations = [];
+    introBusy = false;
+}
+
+function intro(forceNew = false) {
+    cancelIntro();
+    introBase = forceNew ? randomNumbers() : [...INITIAL];
+    introData = [...introBase];
+    introIndex = 5;
+    introReady = false;
+    introComplete = false;
+    introStreak = 0;
+    if (!labArrayEdited) {
+        labOriginalData = [...introBase];
+        labData = [...introBase];
+    }
+    hideLevelUp();
+    introRender();
+}
+
+function introRender() {
+    const slotH = 48;
+    $('introTank').innerHTML = introData.map((v, k) => {
+        const isPick = !introComplete && (k === introIndex - 1 || k === introIndex);
+        const isFixed = introComplete && k === 0;
+        const topPx = 8 + k * slotH;
+        return `<span class="tank-slot-idx" style="top:${topPx + 22}px">P[${k}]</span>
+                <div id="introVal${k}" class="tank-bubble ${isPick ? 'pick' : ''} ${isFixed ? 'fixed' : ''}" style="top:${topPx}px">${escapeHtml(v)}</div>`;
+    }).join('');
+
+    const completedComps = introComplete ? 5 : (5 - introIndex + (introReady ? 1 : 0));
+    $('introDots').innerHTML = Array.from({ length: 5 }, (_, k) => {
+        const cls = k < completedComps ? 'done' : (!introComplete && k === 5 - introIndex ? 'current' : '');
+        return `<span class="step-dot ${cls}"></span>`;
+    }).join('');
+    $('introStreak').textContent = `🔥 Σερί: ${introStreak}`;
+
+    $('introChoices').style.display = introComplete ? 'none' : 'grid';
+    $('duelStage').style.display = introComplete ? 'none' : 'flex';
+    $('yes').disabled = $('no').disabled = introReady || introBusy;
+    $('introNextBtn').disabled = !introReady || introComplete;
+    $('introNextBtn').textContent = introIndex === 1 ? '🏁 Ολοκλήρωση περάσματος →' : 'Επόμενη σύγκριση →';
+
+    if (introComplete) {
+        $('pairQuestion').textContent = '🎉 Το πρώτο πέρασμα ολοκληρώθηκε!';
+        feedback('introFeedback', true, `Μετά από 5 συγκρίσεις: [${introData.join(', ')}]. Η μικρότερη φυσαλίδα (${introData[0]}) ανέβηκε στην P[0] και κλείδωσε!`);
+        return;
+    }
+
+    const l = introIndex - 1;
+    const r = introIndex;
+    $('duelTopLbl').textContent = `P[${l}]`;
+    $('duelBotLbl').textContent = `P[${r}]`;
+    $('duelTopVal').textContent = introData[l];
+    $('duelBotVal').textContent = introData[r];
+    $('pairQuestion').textContent = `Σύγκριση ${6 - introIndex} από 5: Πρέπει να αντιμετατεθούν;`;
+
+    if (!introReady) {
+        $('introFeedback').className = 'feedback';
+        $('introFeedback').textContent = `Εξετάζουμε αν ${introData[l]} > ${introData[r]}. Αν ισχύει, η μικρότερη τιμή ανεβαίνει!`;
+    }
+}
+
+function flyingPair(a, b, distance, duration, isCentered = false) {
+    const baseTx = isCentered ? 'translateX(-50%) ' : '';
+    const frames = (d, x) => [
+        { transform: `${baseTx}translate(0,0)` },
+        { transform: `${baseTx}translate(${x}px,${d * 0.25}px)`, offset: 0.3 },
+        { transform: `${baseTx}translate(${x}px,${d * 0.75}px)`, offset: 0.7 },
+        { transform: `${baseTx}translate(0,${d}px)` }
+    ];
+    const dur = reduced() ? 1 : duration;
+    return [
+        a.animate(frames(distance, -38), { duration: dur, easing: 'ease-in-out', fill: 'forwards' }),
+        b.animate(frames(-distance, 38), { duration: dur, easing: 'ease-in-out', fill: 'forwards' })
+    ];
+}
+
+async function predict(answer) {
+    if (introBusy || introReady || introComplete) return;
+    const token = introEpoch;
+    const l = introIndex - 1;
+    const r = introIndex;
+    const a = introData[l];
+    const b = introData[r];
+    const needed = compareNum(a, b) > 0;
+
+    if (answer !== needed) {
+        introStreak = 0;
+        $('introStreak').textContent = '🔥 Σερί: 0';
+        feedback('introFeedback', false, `Όχι ακριβώς! Η συνθήκη ${a} > ${b} είναι ${needed ? 'True' : 'False'}. Αντιμεταθέτουμε μόνο όταν η πάνω τιμή είναι μεγαλύτερη.`);
+        return;
+    }
+
+    introStreak++;
+    introBusy = true;
+    $('yes').disabled = $('no').disabled = true;
+
+    if (needed) {
+        introAnimations = flyingPair($('introVal' + l), $('introVal' + r), 48, 680, true);
+        await Promise.all(introAnimations.map(anim => anim.finished.catch(() => {})));
+        if (token !== introEpoch) return;
+        [introData[l], introData[r]] = [introData[r], introData[l]];
+        introAnimations.forEach(anim => anim.cancel());
+        introAnimations = [];
+    }
+
+    introBusy = false;
+    introReady = true;
+    introRender();
+    feedback('introFeedback', true, needed
+        ? `Μπράβο! Επειδή ${a} > ${b}, οι φυσαλίδες άλλαξαν θέση και το ${b} ανέβηκε στη P[${l}].`
+        : `Σωστά! Επειδή ${a} ≤ ${b}, είναι ήδη στη σωστή σειρά και μένουν ακίνητες.`
+    );
+    $('introNextBtn').focus();
+}
+
+function introNext() {
+    if (!introReady || introBusy || introComplete) return;
+    introReady = false;
+    if (introIndex > 1) {
+        introIndex--;
+        introRender();
+    } else {
+        introComplete = true;
+        completedTabs.add(1);
+        if (!earnedTabs.includes(2)) earnedTabs.push(2);
+        if (!labArrayEdited) {
+            labOriginalData = [...introBase];
+            labData = [...introBase];
+        }
+        introRender();
+        renderTabs();
+        celebrate();
+        showLevelUp(2, 'Συνέχεια: Κατασκευή & Εκτέλεση →');
+    }
+}
+
+// =========================================================================
+// ΚΑΡΤΕΛΑ 2: ΕΛΕΥΘΕΡΟ ΕΡΓΑΣΤΗΡΙΟ (ΑΛΓΟΡΙΘΜΟΣ ΕΥΘΕΙΑΣ ΑΝΤΑΛΛΑΓΗΣ)
+// =========================================================================
+const CODE_KEYS = ['iStart', 'iEnd', 'iStep', 'jStart', 'jEnd', 'jStep', 'idx1', 'op', 'idx2'];
+const FIELD_LABELS = {
+    iStart: 'αρχική τιμή i',
+    iEnd: 'όριο stop του i (δεν περιλαμβάνεται)',
+    iStep: 'βήμα του i',
+    jStart: 'αρχική τιμή j',
+    jEnd: 'όριο stop του j (δεν περιλαμβάνεται)',
+    jStep: 'βήμα του j',
+    idx1: 'αριστερός δείκτης P[...]',
+    op: 'τελεστής σύγκρισης',
+    idx2: 'δεξιός δείκτης P[...]'
+};
+const LAB_DEFAULT_MSG = 'Συμπλήρωσε τα κενά του κώδικα Python, άλλαξε αν θέλεις τις τιμές της λίστας και πάτησε εκτέλεση.';
+
+let labInitialized = false;
+let labArrayEdited = false;
+let labOriginalData = [...INITIAL];
+let labData = [...INITIAL];
+let isAscending = true;
+let labOrientation = 'vertical';
+let labSteps = [];
+let labStepIdx = -1;
+let labTimer = null;
+let labIsPlaying = false;
+let labIsAnimating = false;
+let labSpeed = 800;
+let labRunId = 0;
+
+let codeConfig = createEmptyCodeConfig();
+
+function createEmptyCodeConfig() {
+    return {
+        iStart: '',
+        iEnd: '',
+        iStep: '',
+        jStart: '',
+        jEnd: '',
+        jStep: '',
+        idx1: '',
+        op: '',
+        idx2: ''
+    };
+}
+
+function initLab() {
+    if (!labArrayEdited) {
+        labOriginalData = [...introBase];
+    }
+    labData = [...labOriginalData];
+    renderLabCode();
+    resetSim({ preserveCodeDom: true });
+    labInitialized = true;
+}
+
+function cancelLabExecution() {
+    labRunId++;
+    labIsPlaying = false;
+    clearTimeout(labTimer);
+    labTimer = null;
+    document.querySelectorAll('.flying-cell').forEach(el => el.remove());
+    if (labIsAnimating) {
+        labIsAnimating = false;
+        labStepIdx = Math.max(-1, labStepIdx - 1);
+        if (labStepIdx === -1) restoreInitialState();
+        else restoreToStep(labStepIdx);
+    }
+    const playBtn = $('btnPlay');
+    if (playBtn) playBtn.textContent = '▶️ Αυτόματη';
+    if (labInitialized) updateExecutionButtons();
+}
+
+// ---------- Ασφαλής recursive-descent parser εκφράσεων (χωρίς eval) ----------
+function evalExpr(rawExpr, vars) {
+    const trimmed = String(rawExpr ?? '').trim();
+    if (!trimmed) return { ok: false, error: 'Το πεδίο είναι κενό.' };
+
+    if (trimmed.length > 120) return { ok: false, error: 'Χρησιμοποίησε σύντομη ακέραια έκφραση.' };
+    const expr = trimmed.replace(/−/g, '-');
+    const tokens = [];
+    let p = 0;
+
+    while (p < expr.length) {
+        const ch = expr[p];
+        if (/\s/.test(ch)) { p++; continue; }
+        if (/[0-9]/.test(ch)) {
+            let numStr = '';
+            while (p < expr.length && /[0-9.]/.test(expr[p])) numStr += expr[p++];
+            if (!/^\d+$/.test(numStr)) {
+                return { ok: false, error: `Μη έγκυρος ακέραιος «${numStr}».` };
+            }
+            if (numStr.length > 1 && numStr[0] === '0' && Number(numStr) !== 0) return { ok: false, error: 'Στην Python οι ακέραιοι δεν γράφονται με αρχικά μηδενικά.' };
+            tokens.push({ type: 'NUM', value: parseInt(numStr, 10) });
+            continue;
+        }
+        if (/[a-zA-Zα-ωΑ-Ω_]/.test(ch)) {
+            let id = '';
+            while (p < expr.length && /[a-zA-Zα-ωΑ-Ω0-9_]/.test(expr[p])) id += expr[p++];
+            tokens.push({ type: 'ID', value: id });
+            continue;
+        }
+        if (expr.slice(p, p + 2) === '//') { tokens.push({ type: 'OP', value: '//' }); p += 2; continue; }
+        if ('+-*()%'.includes(ch)) {
+            tokens.push({ type: 'OP', value: ch });
+            p++;
+            continue;
+        }
+        return { ok: false, error: `Μη έγκυρος χαρακτήρας «${ch}» στην έκφραση «${trimmed}».` };
+    }
+
+    if (tokens.length === 0) return { ok: false, error: 'Το πεδίο είναι κενό.' };
+
+    let idx = 0;
+    const peek = () => tokens[idx] || null;
+    const consume = () => tokens[idx++];
+    const checked = v => {
+        if (!Number.isSafeInteger(v)) throw new Error('Η τιμή είναι πολύ μεγάλη για το εργαστήριο.');
+        return v;
+    };
+
+    function parseExpr() {
+        let left = parseTerm();
+        while (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const right = parseTerm();
+            left = checked(op === '+' ? left + right : left - right);
+        }
+        return left;
+    }
+
+    function parseTerm() {
+        let left = parseUnary();
+        while (peek() && peek().type === 'OP' && ['*', '//', '%'].includes(peek().value)) {
+            const op = consume().value;
+            const right = parseUnary();
+            if ((op === '//' || op === '%') && right === 0) throw new Error('ZeroDivisionError: διαίρεση με μηδέν.');
+            if (op === '*') left = checked(left * right);
+            else if (op === '//') left = Math.floor(left / right);
+            else left -= Math.floor(left / right) * right;
+        }
+        return left;
+    }
+
+    function parseUnary() {
+        if (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const val = parseUnary();
+            return op === '-' ? -val : val;
+        }
+        return parsePrimary();
+    }
+
+    function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error(`Ατελής έκφραση «${trimmed}».`);
+        if (tok.type === 'NUM') { consume(); return checked(tok.value); }
+        if (tok.type === 'ID') {
+            consume();
+            const name = tok.value;
+            if (name === 'len') {
+                const args = tokens.slice(idx, idx + 3);
+                if (args.length === 3 && args[0].value === '(' && args[1].type === 'ID' && args[1].value === 'P' && args[2].value === ')') {
+                    idx += 3;
+                    return SIZE;
+                }
+                throw new Error('Χρησιμοποίησε len(P) για το μήκος της λίστας.');
+            }
+            if (name === 'i' || name === 'j') {
+                if (Object.prototype.hasOwnProperty.call(vars, name)) return vars[name];
+                throw new Error(`Η μεταβλητή «${name}» δεν έχει οριστεί σε αυτή τη γραμμή.`);
+            }
+            throw new Error(`Άγνωστη μεταβλητή «${name}». Επιτρέπονται i, j (όταν έχουν οριστεί) και len(P).`);
+        }
+        if (tok.type === 'OP' && tok.value === '(') {
+            consume();
+            const val = parseExpr();
+            if (!peek() || peek().type !== 'OP' || peek().value !== ')') {
+                throw new Error(`Λείπει η δεξιά παρένθεση «)» στην έκφραση «${trimmed}».`);
+            }
+            consume();
+            return val;
+        }
+        throw new Error(`Μη αναμενόμενο σύμβολο «${tok.value}» στην έκφραση «${trimmed}».`);
+    }
+
+    try {
+        const res = parseExpr();
+        if (idx < tokens.length) {
+            return { ok: false, error: `Περιττό σύμβολο «${tokens[idx].value}» στην έκφραση «${trimmed}».` };
+        }
+        if (!Number.isSafeInteger(res)) {
+            return { ok: false, error: `Η έκφραση «${trimmed}» δεν δίνει έγκυρο ακέραιο.` };
+        }
+        return { ok: true, value: res };
+    } catch (err) {
+        return { ok: false, error: err.message };
+    }
+}
+
+function evalComparison(v1, op, v2) {
+    if (op === '>') return v1 > v2;
+    if (op === '<') return v1 < v2;
+    if (op === '>=') return v1 >= v2;
+    if (op === '<=') return v1 <= v2;
+    if (op === '==') return v1 === v2;
+    if (op === '!=') return v1 !== v2;
+    return false;
+}
+
+// ---------- Rendering κώδικα Python Καρτέλας 2 ----------
+function renderLabCode() {
+    const c = codeConfig;
+    const sync1 = c.idx1.trim() || '...';
+    const sync2 = c.idx2.trim() || '...';
+
+    const opOptions = ['', '>', '<', '>=', '<=', '==', '!=']
+        .map(o => `<option value="${escapeHtml(o)}" ${c.op === o ? 'selected' : ''}>${escapeHtml(o)}</option>`)
+        .join('');
+
+    const input = (key, css, label) => `<input id="inp-${key}" class="code-input ${css}" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(c[key])}" aria-label="${label}" oninput="onCodeFieldChange('${key}', this.value)" />`;
+    const sync = (n, v) => `<span class="sync-expr sync-idx${n}">${escapeHtml(v)}</span>`;
+    const lines = [
+        `<span class="kw">for</span> i <span class="kw">in range</span>(${input('iStart','num-sm','Αρχή του i')}, ${input('iEnd','expr-lg','Όριο stop του i, δεν περιλαμβάνεται')}, ${input('iStep','num-sm','Βήμα του i')}):`,
+        `    <span class="kw">for</span> j <span class="kw">in range</span>(${input('jStart','expr-lg','Αρχή του j')}, ${input('jEnd','expr-lg','Όριο stop του j, δεν περιλαμβάνεται')}, ${input('jStep','num-sm','Βήμα του j')}):`,
+        `        <span class="kw">if</span> P[${input('idx1','expr-md','Αριστερός δείκτης σύγκρισης')}] <select id="inp-op" class="code-select op-sel" aria-label="Τελεστής σύγκρισης Python" onchange="onCodeFieldChange('op', this.value)">${opOptions}</select> P[${input('idx2','expr-md','Δεξιός δείκτης σύγκρισης')}]:`,
+        `            temp = P[${sync(2,sync2)}]`,
+        `            P[${sync(2,sync2)}] = P[${sync(1,sync1)}]`,
+        `            P[${sync(1,sync1)}] = temp`,
+        `<span class="kw">for</span> i <span class="kw">in range</span>(<span class="kw">len</span>(P)):`,
+        `    <span class="kw">print</span>(P[i])`
+    ];
+
+    $('codeContainer').innerHTML = `<div class="code-line" id="lab-line-init"><span class="line-no" aria-hidden="true">1</span>P = <span id="pyListValues">[${labOriginalData.join(', ')}]</span></div>` +
+        lines.map((html, i) =>
+        `<div class="code-line" id="lab-line-${i}"><span class="line-no" aria-hidden="true">${i + 2}</span>${html}</div>`
+    ).join('');
+}
+
+function syncPythonList() {
+    const values = $('pyListValues');
+    if (values) values.textContent = '[' + labOriginalData.join(', ') + ']';
+}
+
+function getEmptyCodeKeys() {
+    return CODE_KEYS.filter(k => String(codeConfig[k] ?? '').trim() === '');
+}
+
+function onCodeFieldChange(key, value) {
+    if (labIsPlaying || labIsAnimating) return;
+    const normalized = String(value).replace(/−/g, '-');
+    codeConfig[key] = normalized;
+    value = normalized;
+
+    const el = $('inp-' + key);
+    if (el && el.value !== normalized) el.value = normalized;
+    if (el) el.classList.remove('invalid-field');
+
+    if (key === 'idx1') {
+        document.querySelectorAll('.sync-idx1').forEach(s => { s.textContent = value.trim() || '...'; });
+    } else if (key === 'idx2') {
+        document.querySelectorAll('.sync-idx2').forEach(s => { s.textContent = value.trim() || '...'; });
+    }
+
+    resetSim({ preserveCodeDom: true, preserveArrayDom: true });
+}
+
+function clearCodeFields() {
+    if (labIsPlaying || labIsAnimating) return;
+    codeConfig = createEmptyCodeConfig();
+    renderLabCode();
+    resetSim({ preserveCodeDom: true, preserveArrayDom: true });
+    $('inp-iStart')?.focus();
+}
+
+function validateNonEmptyFields() {
+    const empty = getEmptyCodeKeys();
+    document.querySelectorAll('.code-input.invalid-field, .code-select.invalid-field')
+        .forEach(el => el.classList.remove('invalid-field'));
+
+    if (empty.length > 0) {
+        empty.forEach(k => $('inp-' + k)?.classList.add('invalid-field'));
+        const missingList = empty.map(k => FIELD_LABELS[k]).join(', ');
+        setNarrative(`⚠️ Συμπλήρωσε πρώτα όλα τα κενά πεδία: ${missingList}.`, 'error');
+        $('inp-' + empty[0])?.focus();
+        return false;
+    }
+    return true;
+}
+
+// ---------- Έτοιμα Σενάρια, Διάταξη & Ταχύτητα ----------
+function applyPreset(kind) {
+    if (labIsPlaying || labIsAnimating) return;
+    labArrayEdited = true;
+    if (kind === 'random') {
+        labOriginalData = randomNumbers();
+    } else if (kind === 'sorted') {
+        labOriginalData = [12, 24, 38, 51, 67, 89];
+    } else if (kind === 'reverse') {
+        labOriginalData = [89, 67, 51, 38, 24, 12];
+    } else if (kind === 'equal') {
+        labOriginalData = [40, 25, 40, 15, 25, 40];
+    }
+    resetSim({ preserveCodeDom: true });
+}
+
+function toggleOrder() {
+    if (labIsPlaying || labIsAnimating) return;
+    isAscending = !isAscending;
+    const btn = $('btnOrder');
+    btn.textContent = isAscending ? '📈 Αύξουσα' : '📉 Φθίνουσα';
+    btn.setAttribute('aria-label', isAscending ? 'Αλλαγή σε φθίνουσα ταξινόμηση' : 'Αλλαγή σε αύξουσα ταξινόμηση');
+    resetSim({ preserveCodeDom: true, preserveArrayDom: true });
+}
+
+function toggleOrientation() {
+    if (labIsPlaying || labIsAnimating) return;
+    labOrientation = labOrientation === 'vertical' ? 'horizontal' : 'vertical';
+    const btn = $('btnOrientation');
+    btn.textContent = labOrientation === 'vertical' ? '↕️ Κάθετα' : '↔️ Οριζόντια';
+    btn.setAttribute('aria-label', labOrientation === 'vertical'
+        ? 'Αλλαγή σε οριζόντια αναπαράσταση'
+        : 'Αλλαγή σε κάθετη αναπαράσταση');
+
+    renderLabArray();
+    if (labStepIdx >= 0) restoreToStep(labStepIdx);
+    else restoreInitialState();
+    requestAnimationFrame(repositionCurrentVisualMarkers);
+}
+
+function updateSpeed() {
+    labSpeed = 1550 - Number($('speedSlider').value);
+}
+
+// ---------- Rendering 3D Πίνακα, Κελιών-Φαντασμάτων & Δεικτών ----------
+function renderLabArray() {
+    const con = $('arraysContainer');
+    con.classList.toggle('orientation-horizontal', labOrientation === 'horizontal');
+    con.classList.toggle('orientation-vertical', labOrientation === 'vertical');
+
+    let html = `<div class="viz-stage" id="vizStage">
+        <div class="array-board" id="arrayBoard">
+            <div class="array-header" aria-hidden="true">Λίστα P</div>
+            <div class="array-body" id="arrayBody" role="list" aria-label="Λίστα P">
+                <div id="waterLine" class="water-line" aria-hidden="true"></div>
+                <div id="ghost-before" class="ghost-cell-wrapper" role="alert" aria-live="assertive">
+                    <span class="cell-idx ghost-idx" id="ghost-before-idx">P[-7]</span>
+                    <div class="ghost-cell">
+                        <span class="ghost-title" id="ghost-before-title">P[-7]</span>
+                        <span class="ghost-sub">⚠️ Εκτός ορίων!</span>
+                    </div>
+                </div>`;
+    labData.forEach((v, i) => {
+        html += `<div class="cell-wrapper" id="wrap-${i}" role="listitem" aria-label="Θέση P[${i}], τιμή ${v}">
+            <span class="cell-idx" aria-hidden="true">${i}</span>
+            <div id="c-${i}" class="cell editable">
+                <input id="cell-inp-${i}" class="cell-input" type="number" min="-999" max="9999" step="1"
+                       value="${v}" aria-label="Τιμή θέσης P[${i}]"
+                       oninput="onCellValueInput(${i}, this.value)"
+                       onblur="onCellValueBlur(${i}, this)" />
+            </div>
+        </div>`;
+    });
+    html += `   <div id="ghost-after" class="ghost-cell-wrapper" role="alert" aria-live="assertive">
+                    <span class="cell-idx ghost-idx" id="ghost-after-idx">P[6]</span>
+                    <div class="ghost-cell">
+                        <span class="ghost-title" id="ghost-after-title">P[6]</span>
+                        <span class="ghost-sub">⚠️ Εκτός ορίων!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="temp-side" aria-label="Μεταβλητή temp">
+            <div class="temp-caption">Προσωρινή μεταβλητή</div>
+            <div id="temp-wrapper" class="temp-box" aria-live="polite">
+                <span class="temp-label">temp</span>
+                <span id="val-temp" style="font-size:1.15rem;">-</span>
+            </div>
+        </div>
+    </div>
+    <div class="pointer-layer" aria-hidden="true">
+        <div id="ptr1" class="comp-pointer"><span id="lbl1" class="ptr-circle"></span><span class="ptr-symbol"></span></div>
+        <div id="ptr2" class="comp-pointer"><span id="lbl2" class="ptr-circle"></span><span class="ptr-symbol"></span></div>
+    </div>`;
+
+    con.innerHTML = html;
+    updateCellEditability();
+    requestAnimationFrame(() => {
+        syncPointerArrowDirection();
+        repositionCurrentVisualMarkers();
+    });
+}
+
+function setCellValue(index, value) {
+    const inp = $('cell-inp-' + index);
+    const wrap = $('wrap-' + index);
+    if (inp) inp.value = value;
+    if (wrap) wrap.setAttribute('aria-label', `Θέση P[${index}], τιμή ${value}`);
+}
+
+function updateCellEditability() {
+    const canEdit = labStepIdx === -1 && !labIsPlaying && !labIsAnimating;
+    for (let i = 0; i < SIZE; i++) {
+        const cell = $('c-' + i);
+        const inp = $('cell-inp-' + i);
+        if (cell) cell.classList.toggle('editable', canEdit);
+        if (inp) {
+            inp.disabled = !canEdit;
+            inp.readOnly = !canEdit;
+            inp.tabIndex = canEdit ? 0 : -1;
+        }
+    }
+}
+
+function onCellValueInput(idx, raw) {
+    if (labStepIdx !== -1 || labIsPlaying || labIsAnimating) return;
+    if (raw === '' || raw === '-') return;
+    const parsed = parseInt(raw, 10);
+    if (Number.isNaN(parsed)) return;
+    const clamped = Math.max(-999, Math.min(9999, parsed));
+    labArrayEdited = true;
+    labOriginalData[idx] = clamped;
+    labData[idx] = clamped;
+    syncPythonList();
+    const wrap = $('wrap-' + idx);
+    if (wrap) wrap.setAttribute('aria-label', `Θέση P[${idx}], τιμή ${clamped}`);
+    if (getEmptyCodeKeys().length === 0) calcSteps();
+    updateExecutionButtons();
+}
+
+function onCellValueBlur(idx, inputEl) {
+    if (labStepIdx !== -1 || labIsPlaying || labIsAnimating) return;
+    let parsed = parseInt(inputEl.value, 10);
+    if (Number.isNaN(parsed)) parsed = labOriginalData[idx];
+    const clamped = Math.max(-999, Math.min(9999, parsed));
+    labArrayEdited = true;
+    labOriginalData[idx] = clamped;
+    labData[idx] = clamped;
+    syncPythonList();
+    inputEl.value = clamped;
+    const wrap = $('wrap-' + idx);
+    if (wrap) wrap.setAttribute('aria-label', `Θέση P[${idx}], τιμή ${clamped}`);
+    if (getEmptyCodeKeys().length === 0) calcSteps();
+    updateExecutionButtons();
+}
+
+function showGhostCell(badIndex) {
+    const before = $('ghost-before');
+    const after = $('ghost-after');
+    if (!before || !after) return;
+
+    before.classList.remove('visible');
+    after.classList.remove('visible');
+
+    if (badIndex === null || badIndex === undefined) return;
+    if (badIndex < -SIZE) {
+        $('ghost-before-idx').textContent = badIndex;
+        $('ghost-before-title').textContent = `P[${badIndex}]`;
+        before.classList.add('visible');
+    } else if (badIndex >= SIZE) {
+        $('ghost-after-idx').textContent = badIndex;
+        $('ghost-after-title').textContent = `P[${badIndex}]`;
+        after.classList.add('visible');
+    }
+}
+
+function updateWaterLine(sortedCount, isVisible) {
+    const line = $('waterLine');
+    const body = $('arrayBody');
+    if (!line || !body) return;
+
+    if (!isVisible || sortedCount <= 0) {
+        line.style.opacity = '0';
+        return;
+    }
+
+    const bodyRect = body.getBoundingClientRect();
+    const clamped = Math.max(0, Math.min(SIZE, sortedCount));
+
+    if (labOrientation === 'vertical') {
+        const ref = $('wrap-' + (clamped >= SIZE ? SIZE - 1 : clamped - 1));
+        const boundaryY = ref ? ref.getBoundingClientRect().bottom : bodyRect.top;
+        line.style.left = '-20px';
+        line.style.top = `${boundaryY - bodyRect.top - 2}px`;
+        line.style.width = `${bodyRect.width + 40}px`;
+        line.style.height = '4px';
+    } else {
+        const ref = $('wrap-' + (clamped >= SIZE ? SIZE - 1 : clamped - 1));
+        const boundaryX = ref ? ref.getBoundingClientRect().right : bodyRect.left;
+        line.style.left = `${boundaryX - bodyRect.left - 2}px`;
+        line.style.top = '-22px';
+        line.style.width = '4px';
+        line.style.height = `${bodyRect.height + 44}px`;
+    }
+
+    requestAnimationFrame(() => { line.style.opacity = '1'; });
+}
+
+function syncPointerArrowDirection() {
+    document.querySelectorAll('.comp-pointer .ptr-symbol').forEach(el => {
+        el.textContent = labOrientation === 'horizontal' ? '↓' : '→';
+    });
+}
+
+function formatPtrLabel(expr) {
+    const clean = String(expr ?? '').trim().replace(/\s+/g, '').replace(/-/g, '−');
+    return clean || '?';
+}
+
+function placePointerOnElement(ptr, targetEl) {
+    const con = $('arraysContainer');
+    if (!ptr || !targetEl || !con) return false;
+    const conRect = con.getBoundingClientRect();
+    const r = targetEl.getBoundingClientRect();
+    const pr = ptr.getBoundingClientRect();
+    if (labOrientation === 'vertical') {
+        ptr.style.left = `${r.left - conRect.left + con.scrollLeft - pr.width - 30}px`;
+        ptr.style.top = `${r.top - conRect.top + con.scrollTop + r.height / 2 - pr.height / 2}px`;
+    } else {
+        ptr.style.left = `${r.left - conRect.left + con.scrollLeft + r.width / 2 - pr.width / 2}px`;
+        ptr.style.top = `${r.top - conRect.top + con.scrollTop - pr.height - 20}px`;
+    }
+    return true;
+}
+
+function updatePointers(show, idx1, idx2) {
+    const ptr1 = $('ptr1');
+    const ptr2 = $('ptr2');
+    const lbl1 = $('lbl1');
+    const lbl2 = $('lbl2');
+    if (!ptr1 || !ptr2) return;
+
+    if (!show || (idx1 === undefined && idx2 === undefined)) {
+        ptr1.classList.remove('visible');
+        ptr2.classList.remove('visible');
+        return;
+    }
+
+    lbl1.textContent = formatPtrLabel(codeConfig.idx1);
+    lbl2.textContent = formatPtrLabel(codeConfig.idx2);
+    syncPointerArrowDirection();
+
+    if (idx1 !== undefined && idx1 >= 0 && idx1 < SIZE) {
+        if (placePointerOnElement(ptr1, $('c-' + idx1))) ptr1.classList.add('visible');
+    } else {
+        ptr1.classList.remove('visible');
+    }
+
+    if (idx2 !== undefined && idx2 >= 0 && idx2 < SIZE) {
+        if (placePointerOnElement(ptr2, $('c-' + idx2))) ptr2.classList.add('visible');
+    } else {
+        ptr2.classList.remove('visible');
+    }
+}
+
+function updatePointersForOOB(s) {
+    const ptr1 = $('ptr1');
+    const ptr2 = $('ptr2');
+    const lbl1 = $('lbl1');
+    const lbl2 = $('lbl2');
+    if (!ptr1 || !ptr2) return;
+
+    lbl1.textContent = formatPtrLabel(codeConfig.idx1);
+    lbl2.textContent = formatPtrLabel(codeConfig.idx2);
+    syncPointerArrowDirection();
+
+    const ghostTarget = s.badIndex < -SIZE
+        ? document.querySelector('#ghost-before .ghost-cell')
+        : document.querySelector('#ghost-after .ghost-cell');
+
+    if (s.badSlot === 'left') {
+        if (placePointerOnElement(ptr1, ghostTarget)) ptr1.classList.add('visible');
+        if (s.p2 !== undefined && placePointerOnElement(ptr2, $('c-' + s.p2))) ptr2.classList.add('visible');
+        else ptr2.classList.remove('visible');
+    } else {
+        if (s.p1 !== undefined && placePointerOnElement(ptr1, $('c-' + s.p1))) ptr1.classList.add('visible');
+        else ptr1.classList.remove('visible');
+        if (placePointerOnElement(ptr2, ghostTarget)) ptr2.classList.add('visible');
+    }
+}
+
+function repositionCurrentVisualMarkers() {
+    if (currentTab !== 2 || !labInitialized) return;
+    if (labStepIdx >= 0 && labSteps[labStepIdx]) {
+        const s = labSteps[labStepIdx];
+        if (s.type === 'oob') {
+            updatePointersForOOB(s);
+        } else if (['loop_inner', 'cmp', 'temp_assign', 'copy', 'swap'].includes(s.type)) {
+            updatePointers(true, s.p1, s.p2);
+        } else {
+            updatePointers(false);
+        }
+        updateWaterLine(s.state.water || 0, (s.state.water || 0) > 0);
+    } else {
+        updatePointers(false);
+        updateWaterLine(0, false);
+    }
+}
+
+// ---------- Υπολογισμός Βημάτων & Ανίχνευση Σφαλμάτων ----------
+function findUnsortedIndices(arr) {
+    const bad = new Set();
+    for (let k = 0; k < arr.length - 1; k++) {
+        const wrong = isAscending ? arr[k] > arr[k + 1] : arr[k] < arr[k + 1];
+        if (wrong) {
+            bad.add(k);
+            bad.add(k + 1);
+        }
+    }
+    return [...bad];
+}
+
+function isStandardClassicBounds(iStart, iEnd, iStep, jStart, jEnd, jStep, i) {
+    return iStart === 1 && iEnd === SIZE && iStep === 1 &&
+           jStart === SIZE - 1 && jEnd === i - 1 && jStep === -1;
+}
+
+function validPythonIndex(k) {
+    return Number.isInteger(k) && k >= -SIZE && k < SIZE;
+}
+
+function normalizePythonIndex(k) {
+    return k < 0 ? SIZE + k : k;
+}
+
+function calcSteps() {
+    labSteps = [];
+    const cfg = codeConfig;
+
+    let simData = [...labData];
+    let simTemp = null;
+    let simI = null;
+    let simJ = null;
+    let simCmps = 0;
+    let simSwaps = 0;
+    let simWater = 0;
+    let halted = false;
+    let classicPath = true;
+
+    function addStep(obj) {
+        obj.state = {
+            arr: [...simData],
+            temp: simTemp,
+            iVal: simI,
+            jVal: simJ,
+            cmps: simCmps,
+            swaps: simSwaps,
+            water: simWater,
+            oob: obj.type === 'oob' ? obj.badIndex : null,
+            unsortedIndices: obj.unsortedIndices || []
+        };
+        labSteps.push(obj);
+    }
+
+    function pushSyntaxError(line, fieldKey, reason) {
+        addStep({
+            line,
+            type: 'syntax_error',
+            fieldKey,
+            msg: `❌ Συντακτικό σφάλμα στο πεδίο «${FIELD_LABELS[fieldKey]}»: ${reason}`
+        });
+        halted = true;
+    }
+
+    function checkInfiniteGuard(line) {
+        if (labSteps.length >= MAX_STEPS) {
+            addStep({
+                line,
+                type: 'infinite_loop',
+                msg: `❌ Όριο ασφαλείας: η εκτέλεση ξεπέρασε τα ${MAX_STEPS} βήματα. Έλεγξε τις παραμέτρους της range().`
+            });
+            halted = true;
+            return true;
+        }
+        return false;
+    }
+
+    // Αποτίμηση range() του i
+    addStep({ line: 'init', type: 'init', msg: `P = [${simData.join(', ')}]` });
+    const resIStart = evalExpr(cfg.iStart, {});
+    if (!resIStart.ok) { pushSyntaxError(0, 'iStart', resIStart.error); return; }
+    const resIEnd = evalExpr(cfg.iEnd, {});
+    if (!resIEnd.ok) { pushSyntaxError(0, 'iEnd', resIEnd.error); return; }
+    const resIStep = evalExpr(cfg.iStep, {});
+    if (!resIStep.ok) { pushSyntaxError(0, 'iStep', resIStep.error); return; }
+
+    const iStart = resIStart.value;
+    const iEnd = resIEnd.value;
+    const iStep = resIStep.value;
+
+    if (iStep === 0) {
+        addStep({
+            line: 0,
+            type: 'infinite_loop',
+            fieldKey: 'iStep',
+            msg: '❌ ValueError: το βήμα της range() του i δεν μπορεί να είναι 0!'
+        });
+        return;
+    }
+
+    for (let i = iStart; (iStep > 0 ? i < iEnd : i > iEnd) && !halted; i += iStep) {
+        simI = i;
+        simJ = null;
+        addStep({ line: 0, type: 'loop_outer', msg: `Εξωτερικός βρόχος: i = ${i}` });
+        if (checkInfiniteGuard(0)) return;
+
+        // Αποτίμηση range() του j
+        const resJStart = evalExpr(cfg.jStart, { i });
+        if (!resJStart.ok) { pushSyntaxError(1, 'jStart', resJStart.error); return; }
+        const resJEnd = evalExpr(cfg.jEnd, { i });
+        if (!resJEnd.ok) { pushSyntaxError(1, 'jEnd', resJEnd.error); return; }
+        const resJStep = evalExpr(cfg.jStep, { i });
+        if (!resJStep.ok) { pushSyntaxError(1, 'jStep', resJStep.error); return; }
+
+        const jStart = resJStart.value;
+        const jEnd = resJEnd.value;
+        const jStep = resJStep.value;
+
+        if (jStep === 0) {
+            addStep({
+                line: 1,
+                type: 'infinite_loop',
+                fieldKey: 'jStep',
+                msg: '❌ ValueError: το βήμα της range() του j δεν μπορεί να είναι 0!'
+            });
+            return;
+        }
+
+        classicPath = classicPath && isStandardClassicBounds(iStart, iEnd, iStep, jStart, jEnd, jStep, i);
+        if (!classicPath) simWater = 0;
+
+        for (let j = jStart; (jStep > 0 ? j < jEnd : j > jEnd) && !halted; j += jStep) {
+            simJ = j;
+
+            const pre1 = evalExpr(cfg.idx1, { i, j });
+            const pre2 = evalExpr(cfg.idx2, { i, j });
+            const p1Valid = pre1.ok && validPythonIndex(pre1.value) ? normalizePythonIndex(pre1.value) : undefined;
+            const p2Valid = pre2.ok && validPythonIndex(pre2.value) ? normalizePythonIndex(pre2.value) : undefined;
+
+            addStep({
+                line: 1,
+                type: 'loop_inner',
+                msg: `Εσωτερικός βρόχος: j = ${j}`,
+                p1: p1Valid,
+                p2: p2Valid
+            });
+            if (checkInfiniteGuard(1)) return;
+
+            if (!pre1.ok) { pushSyntaxError(2, 'idx1', pre1.error); return; }
+            if (!['>', '<', '>=', '<=', '==', '!='].includes(cfg.op)) {
+                pushSyntaxError(2, 'op', 'Επίλεξε έγκυρο τελεστή σύγκρισης.');
+                return;
+            }
+            if (!pre2.ok) { pushSyntaxError(2, 'idx2', pre2.error); return; }
+
+            const k1 = pre1.value;
+            const k2 = pre2.value;
+
+            // Έλεγχος Εκτός Ορίων
+            if (!validPythonIndex(k1)) {
+                addStep({
+                    line: 2,
+                    type: 'oob',
+                    badIndex: k1,
+                    badSlot: 'left',
+                    p1: undefined,
+                    p2: p2Valid,
+                    msg: `⛔ IndexError! Για i=${i}, j=${j}, το P[${cfg.idx1.trim()}] ζητά τη θέση P[${k1}], αλλά οι έγκυροι δείκτες είναι 0…${SIZE - 1} ή -${SIZE}…-1.`
+                });
+                return;
+            }
+            if (!validPythonIndex(k2)) {
+                addStep({
+                    line: 2,
+                    type: 'oob',
+                    badIndex: k2,
+                    badSlot: 'right',
+                    p1: p1Valid,
+                    p2: undefined,
+                    msg: `⛔ IndexError! Για i=${i}, j=${j}, το P[${cfg.idx2.trim()}] ζητά τη θέση P[${k2}], αλλά οι έγκυροι δείκτες είναι 0…${SIZE - 1} ή -${SIZE}…-1.`
+                });
+                return;
+            }
+
+            const idx1 = normalizePythonIndex(k1);
+            const idx2 = normalizePythonIndex(k2);
+            // Η στάθμη δείχνει οριστικές θέσεις μόνο για ορθές συγκρίσεις της κλασικής διαδρομής.
+            const expected = isAscending ? '>' : '<';
+            const reversed = isAscending ? '<' : '>';
+            classicPath = classicPath && ((idx1 === j - 1 && idx2 === j && cfg.op === expected) ||
+                                          (idx1 === j && idx2 === j - 1 && cfg.op === reversed));
+            if (!classicPath) simWater = 0;
+            simCmps++;
+            const willSwap = evalComparison(simData[idx1], cfg.op, simData[idx2]);
+
+            addStep({
+                line: 2,
+                type: 'cmp',
+                p1: idx1,
+                p2: idx2,
+                msg: `Σύγκριση P[${k1}] (${simData[idx1]}) ${cfg.op} P[${k2}] (${simData[idx2]}) → ${willSwap ? 'True (αντιμετάθεση)' : 'False'}`
+            });
+            if (checkInfiniteGuard(2)) return;
+
+            if (willSwap) {
+                simSwaps++;
+                simTemp = simData[idx2];
+                addStep({
+                    line: 3,
+                    type: 'temp_assign',
+                    msg: `temp = P[${k2}] (${simTemp})`,
+                    src: idx2,
+                    dest: 'temp',
+                    val: simTemp,
+                    p1: idx1,
+                    p2: idx2
+                });
+
+                simData[idx2] = simData[idx1];
+                addStep({
+                    line: 4,
+                    type: 'copy',
+                    msg: `P[${k2}] = P[${k1}] (${simData[idx1]})`,
+                    src: idx1,
+                    dest: idx2,
+                    val: simData[idx1],
+                    p1: idx1,
+                    p2: idx2
+                });
+
+                simData[idx1] = simTemp;
+                addStep({
+                    line: 5,
+                    type: 'swap',
+                    msg: `P[${k1}] = temp (${simTemp})`,
+                    src: 'temp',
+                    dest: idx1,
+                    val: simTemp,
+                    p1: idx1,
+                    p2: idx2
+                });
+                if (checkInfiniteGuard(5)) return;
+            }
+        }
+
+        if (!halted && classicPath) {
+            simWater = Math.min(SIZE, Math.max(0, i));
+            addStep({
+                line: 0,
+                type: 'water_move',
+                sortedCount: simWater,
+                msg: `Τέλος περάσματος ${i}: οριστικοποιήθηκαν ${simWater} θέσεις.`
+            });
+        }
+    }
+
+    if (halted) return;
+
+    // Εμφάνιση στοιχείων με for και print
+    simJ = null;
+    for (let k = 0; k < SIZE; k++) {
+        simI = k;
+        addStep({ line: 6, type: 'loop_print', msg: `Βρόχος εμφάνισης: i = ${k}` });
+        addStep({ line: 7, type: 'print', val: simData[k], msg: `print(P[${k}]) → ${simData[k]}` });
+    }
+
+    const unsorted = findUnsortedIndices(simData);
+    const isSorted = unsorted.length === 0;
+    if (isSorted) simWater = SIZE;
+
+    addStep({
+        line: undefined,
+        type: 'finish',
+        isSorted,
+        unsortedIndices: unsorted,
+        msg: isSorted
+            ? `✅ Επιτυχία! Η λίστα ταξινομήθηκε σωστά σε ${isAscending ? 'αύξουσα' : 'φθίνουσα'} σειρά.`
+            : `⚠️ Ο αλγόριθμος ολοκληρώθηκε χωρίς σφάλματα, αλλά η λίστα ΔΕΝ είναι πλήρως ταξινομημένη σε ${isAscending ? 'αύξουσα' : 'φθίνουσα'} σειρά! Έλεγξε τα κόκκινα στοιχεία (π.χ. ελλιπή περάσματα ή λάθος τελεστής).`
+    });
+}
+
+// ---------- Animation Αντιμετάθεσης ----------
+function flyValue(src, dest, val) {
+    const myRunId = labRunId;
+    labIsAnimating = true;
+    updateExecutionButtons();
+
+    const srcEl = src === 'temp' ? $('temp-wrapper') : $('c-' + src);
+    const destEl = dest === 'temp' ? $('temp-wrapper') : $('c-' + dest);
+
+    if (!srcEl || !destEl) {
+        labIsAnimating = false;
+        updateExecutionButtons();
+        return;
+    }
+
+    if (src !== 'temp') srcEl.classList.add('comparing');
+
+    const srcRect = srcEl.getBoundingClientRect();
+    const destRect = destEl.getBoundingClientRect();
+
+    const flyer = document.createElement('div');
+    flyer.className = 'cell flying-cell';
+    flyer.textContent = val;
+    flyer.setAttribute('aria-hidden', 'true');
+    flyer.style.width = destRect.width + 'px';
+    flyer.style.height = destRect.height + 'px';
+    flyer.style.left = srcRect.left + 'px';
+    flyer.style.top = srcRect.top + 'px';
+
+    document.body.appendChild(flyer);
+    flyer.getBoundingClientRect();
+
+    const dur = reduced() ? 10 : labSpeed * 0.7;
+    flyer.style.transition = `all ${dur}ms ease-in-out`;
+    flyer.style.left = destRect.left + 'px';
+    flyer.style.top = destRect.top + 'px';
+
+    setTimeout(() => {
+        if (myRunId !== labRunId) { flyer.remove(); return; }
+
+        if (dest === 'temp') {
+            $('val-temp').textContent = val;
+            destEl.classList.add('filled');
+        } else {
+            setCellValue(dest, val);
+        }
+        if (src !== 'temp') srcEl.classList.remove('comparing');
+
+        flyer.remove();
+        labIsAnimating = false;
+        updateExecutionButtons();
+
+        if (labIsPlaying) labTimer = setTimeout(step, labSpeed * 0.2);
+    }, dur + 50);
+}
+
+// ---------- Εκτέλεση, Βήμα, Αναίρεση & Επαναφορά ----------
+function setNarrative(text, kind = 'normal') {
+    const box = $('narrativeBox');
+    box.classList.remove('error', 'warning', 'success');
+    if (kind === 'error' || kind === 'warning' || kind === 'success') box.classList.add(kind);
+    box.textContent = text;
+}
+
+function updateVarsStrip({ iVal, jVal, cmps, swaps, hasError }) {
+    $('var-i').textContent = iVal !== null && iVal !== undefined ? iVal : '-';
+    $('var-j').textContent = jVal !== null && jVal !== undefined ? jVal : '-';
+    $('var-cmps').textContent = cmps ?? 0;
+    $('var-swaps').textContent = swaps ?? 0;
+    $('pill-j').classList.toggle('var-error', Boolean(hasError));
+}
+
+function appendLogItem(text, kind = 'normal') {
+    const log = $('outputLog');
+    const item = document.createElement('div');
+    item.className = 'log-item' +
+        (kind === 'error' ? ' log-error' : kind === 'success' ? ' log-success' : kind === 'warn' ? ' log-warn' : '');
+    item.textContent = text;
+    log.appendChild(item);
+    log.scrollTop = log.scrollHeight;
+}
+
+function updateExecutionButtons() {
+    const atEnd = labSteps.length > 0 && labStepIdx >= labSteps.length - 1;
+    const busy = labIsPlaying || labIsAnimating;
+    $('btnStep').disabled = busy || atEnd;
+    $('btnUndo').disabled = busy || labStepIdx <= -1;
+    $('btnOrientation').disabled = busy;
+    $('btnOrder').disabled = busy;
+    $('btnClearCode').disabled = busy;
+    document.querySelectorAll('.preset-btn').forEach(b => { b.disabled = busy; });
+    document.querySelectorAll('.code-input, .code-select').forEach(el => { el.disabled = busy; });
+    updateCellEditability();
+}
+
+function resetSim(options = {}) {
+    labRunId++;
+    labIsPlaying = false;
+    labIsAnimating = false;
+    clearTimeout(labTimer);
+    labTimer = null;
+
+    labData = [...labOriginalData];
+    labSteps = [];
+    labStepIdx = -1;
+
+    $('outputLog').innerHTML = '';
+    setNarrative(LAB_DEFAULT_MSG, 'normal');
+    $('btnPlay').textContent = '▶️ Αυτόματη';
+
+    document.querySelectorAll('.code-line.active, .code-line.error-line')
+        .forEach(el => el.classList.remove('active', 'error-line'));
+    document.querySelectorAll('.code-input.invalid-field, .code-select.invalid-field')
+        .forEach(el => el.classList.remove('invalid-field'));
+    document.querySelectorAll('.comparing, .sorted-ok, .sorted-bad')
+        .forEach(el => el.classList.remove('comparing', 'sorted-ok', 'sorted-bad'));
+    document.querySelectorAll('.flying-cell').forEach(el => el.remove());
+
+    if (!options.preserveCodeDom && !$('inp-iStart')) {
+        renderLabCode();
+    }
+    if (!options.preserveArrayDom || !$('arrayBody')) {
+        renderLabArray();
+    } else {
+        labData.forEach((v, i) => setCellValue(i, v));
+    }
+
+    syncPythonList();
+    $('val-temp').textContent = '-';
+    $('temp-wrapper').classList.remove('filled');
+    updateVarsStrip({ iVal: null, jVal: null, cmps: 0, swaps: 0, hasError: false });
+    showGhostCell(null);
+    updatePointers(false);
+    updateWaterLine(0, false);
+
+    if (getEmptyCodeKeys().length === 0) {
+        calcSteps();
+    }
+
+    updateExecutionButtons();
+}
+
+function play() {
+    if (labIsPlaying) {
+        labIsPlaying = false;
+        clearTimeout(labTimer);
+        labTimer = null;
+        $('btnPlay').textContent = '▶️ Αυτόματη';
+        updateExecutionButtons();
+        return;
+    }
+    if (labIsAnimating) return;
+
+    if (!validateNonEmptyFields()) return;
+
+    if (labSteps.length > 0 && labStepIdx >= labSteps.length - 1) {
+        resetSim({ preserveCodeDom: true, preserveArrayDom: true });
+    } else if (labSteps.length === 0) {
+        calcSteps();
+    }
+
+    labIsPlaying = true;
+    $('btnPlay').textContent = '⏸️ Παύση';
+    updateExecutionButtons();
+    step();
+}
+
+function step() {
+    if (labIsAnimating) return;
+
+    if (labStepIdx === -1) {
+        if (!validateNonEmptyFields()) {
+            labIsPlaying = false;
+            $('btnPlay').textContent = '▶️ Αυτόματη';
+            updateExecutionButtons();
+            return;
+        }
+        if (labSteps.length === 0) calcSteps();
+    }
+
+    if (labStepIdx >= labSteps.length - 1) {
+        labIsPlaying = false;
+        $('btnPlay').textContent = '▶️ Αυτόματη';
+        updateExecutionButtons();
+        return;
+    }
+
+    labStepIdx++;
+    runStep(labSteps[labStepIdx]);
+}
+
+function runStep(s) {
+    document.querySelectorAll('.code-line.active, .code-line.error-line')
+        .forEach(el => el.classList.remove('active', 'error-line'));
+    document.querySelectorAll('.comparing, .sorted-ok, .sorted-bad')
+        .forEach(el => el.classList.remove('comparing', 'sorted-ok', 'sorted-bad'));
+    document.querySelectorAll('.code-input.invalid-field, .code-select.invalid-field')
+        .forEach(el => el.classList.remove('invalid-field'));
+
+    const isErr = s.type === 'oob' || s.type === 'infinite_loop' || s.type === 'syntax_error';
+    if (s.line !== undefined) {
+        const lineEl = $('lab-line-' + s.line);
+        if (lineEl) {
+            lineEl.classList.add(isErr ? 'error-line' : 'active');
+            lineEl.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' });
+        }
+    }
+
+    updateVarsStrip({
+        iVal: s.state.iVal,
+        jVal: s.state.jVal,
+        cmps: s.state.cmps,
+        swaps: s.state.swaps,
+        hasError: isErr
+    });
+
+    showGhostCell(s.state.oob);
+    updateWaterLine(s.state.water || 0, (s.state.water || 0) > 0);
+
+    if (s.type === 'syntax_error') {
+        setNarrative(s.msg, 'error');
+        if (s.fieldKey) $('inp-' + s.fieldKey)?.classList.add('invalid-field');
+        appendLogItem(s.msg, 'error');
+        updatePointers(false);
+        labIsPlaying = false;
+        clearTimeout(labTimer);
+        $('btnPlay').textContent = '▶️ Αυτόματη';
+        updateExecutionButtons();
+        return;
+    }
+
+    if (s.type === 'oob') {
+        setNarrative(s.msg, 'error');
+        appendLogItem(`IndexError: P[${s.badIndex}] (έγκυροι δείκτες 0…${SIZE - 1} ή -${SIZE}…-1)`, 'error');
+        if (s.badSlot === 'left' && s.p2 !== undefined) $('c-' + s.p2)?.classList.add('comparing');
+        else if (s.badSlot === 'right' && s.p1 !== undefined) $('c-' + s.p1)?.classList.add('comparing');
+        requestAnimationFrame(() => updatePointersForOOB(s));
+        labIsPlaying = false;
+        clearTimeout(labTimer);
+        $('btnPlay').textContent = '▶️ Αυτόματη';
+        updateExecutionButtons();
+        return;
+    }
+
+    if (s.type === 'infinite_loop') {
+        setNarrative(s.msg, 'error');
+        if (s.fieldKey) $('inp-' + s.fieldKey)?.classList.add('invalid-field');
+        appendLogItem(s.msg, 'error');
+        updatePointers(false);
+        labIsPlaying = false;
+        clearTimeout(labTimer);
+        $('btnPlay').textContent = '▶️ Αυτόματη';
+        updateExecutionButtons();
+        return;
+    }
+
+    if (s.type === 'finish') {
+        setNarrative(s.msg, s.isSorted ? 'success' : 'warning');
+        if (s.isSorted) {
+            for (let k = 0; k < SIZE; k++) $('c-' + k)?.classList.add('sorted-ok');
+            appendLogItem('✅ Επιτυχής ταξινόμηση!', 'success');
+            const firstTime = !completedTabs.has(2);
+            completedTabs.add(2);
+            if (!earnedTabs.includes(3)) earnedTabs.push(3);
+            renderTabs();
+            if (firstTime) celebrate();
+            showLevelUp(3, 'Συνέχεια: Εξάσκηση →');
+        } else {
+            (s.unsortedIndices || []).forEach(idx => $('c-' + idx)?.classList.add('sorted-bad'));
+            appendLogItem('⚠️ Ημιτελής ή λανθασμένη ταξινόμηση.', 'warn');
+        }
+        updatePointers(false);
+        labIsPlaying = false;
+        clearTimeout(labTimer);
+        $('btnPlay').textContent = '▶️ Αυτόματη';
+        updateExecutionButtons();
+        return;
+    }
+
+    if (s.msg) setNarrative(s.msg, 'normal');
+
+    if (s.type === 'loop_inner') {
+        updatePointers(true, s.p1, s.p2);
+    } else if (s.type === 'cmp') {
+        $('c-' + s.p1)?.classList.add('comparing');
+        $('c-' + s.p2)?.classList.add('comparing');
+        updatePointers(true, s.p1, s.p2);
+    } else if (s.type === 'temp_assign' || s.type === 'copy' || s.type === 'swap') {
+        updatePointers(true, s.p1, s.p2);
+        flyValue(s.src, s.dest, s.val);
+        return;
+    } else if (s.type === 'print') {
+        appendLogItem(s.val, 'normal');
+        updatePointers(false);
+    } else if (s.type === 'loop_outer' || s.type === 'water_move') {
+        updatePointers(false);
+    }
+
+    updateExecutionButtons();
+    if (labIsPlaying) labTimer = setTimeout(step, labSpeed);
+}
+
+function undo() {
+    if (labIsAnimating || labIsPlaying || labStepIdx <= -1) return;
+    labRunId++;
+    labStepIdx--;
+    if (labStepIdx === -1) restoreInitialState();
+    else restoreToStep(labStepIdx);
+}
+
+function restoreInitialState() {
+    document.querySelectorAll('.code-line.active, .code-line.error-line, .comparing, .sorted-ok, .sorted-bad')
+        .forEach(el => el.classList.remove('active', 'error-line', 'comparing', 'sorted-ok', 'sorted-bad'));
+    document.querySelectorAll('.code-input.invalid-field, .code-select.invalid-field')
+        .forEach(el => el.classList.remove('invalid-field'));
+    labData.forEach((v, i) => setCellValue(i, v));
+    setNarrative(LAB_DEFAULT_MSG, 'normal');
+    $('outputLog').innerHTML = '';
+    syncPythonList();
+    $('val-temp').textContent = '-';
+    $('temp-wrapper').classList.remove('filled');
+    updateVarsStrip({ iVal: null, jVal: null, cmps: 0, swaps: 0, hasError: false });
+    showGhostCell(null);
+    updatePointers(false);
+    updateWaterLine(0, false);
+    updateExecutionButtons();
+}
+
+function restoreToStep(idx) {
+    const s = labSteps[idx];
+    document.querySelectorAll('.code-line.active, .code-line.error-line, .comparing, .sorted-ok, .sorted-bad')
+        .forEach(el => el.classList.remove('active', 'error-line', 'comparing', 'sorted-ok', 'sorted-bad'));
+    document.querySelectorAll('.code-input.invalid-field, .code-select.invalid-field')
+        .forEach(el => el.classList.remove('invalid-field'));
+    document.querySelectorAll('.flying-cell').forEach(el => el.remove());
+
+    s.state.arr.forEach((v, i) => setCellValue(i, v));
+
+    const isErr = s.type === 'oob' || s.type === 'infinite_loop' || s.type === 'syntax_error';
+    const lineEl = $('lab-line-' + s.line);
+    if (lineEl) lineEl.classList.add(isErr ? 'error-line' : 'active');
+    if (isErr && s.fieldKey) $('inp-' + s.fieldKey)?.classList.add('invalid-field');
+
+    if (isErr) setNarrative(s.msg, 'error');
+    else if (s.type === 'finish') setNarrative(s.msg, s.isSorted ? 'success' : 'warning');
+    else setNarrative(s.msg || 'Βήμα εκτέλεσης.', 'normal');
+
+    updateVarsStrip({
+        iVal: s.state.iVal,
+        jVal: s.state.jVal,
+        cmps: s.state.cmps,
+        swaps: s.state.swaps,
+        hasError: isErr
+    });
+
+    showGhostCell(s.state.oob);
+    updateWaterLine(s.state.water || 0, (s.state.water || 0) > 0);
+
+    if (s.type === 'finish') {
+        if (s.isSorted) {
+            for (let k = 0; k < SIZE; k++) $('c-' + k)?.classList.add('sorted-ok');
+        } else {
+            (s.unsortedIndices || []).forEach(i => $('c-' + i)?.classList.add('sorted-bad'));
+        }
+    }
+
+    const savedTemp = s.state.temp;
+    if (savedTemp !== null && savedTemp !== undefined) {
+        $('val-temp').textContent = savedTemp;
+        $('temp-wrapper').classList.add('filled');
+    } else {
+        $('val-temp').textContent = '-';
+        $('temp-wrapper').classList.remove('filled');
+    }
+
+    if (s.type === 'oob') {
+        if (s.badSlot === 'left' && s.p2 !== undefined) $('c-' + s.p2)?.classList.add('comparing');
+        else if (s.badSlot === 'right' && s.p1 !== undefined) $('c-' + s.p1)?.classList.add('comparing');
+        requestAnimationFrame(() => updatePointersForOOB(s));
+    } else if (s.type === 'cmp') {
+        $('c-' + s.p1)?.classList.add('comparing');
+        $('c-' + s.p2)?.classList.add('comparing');
+        requestAnimationFrame(() => updatePointers(true, s.p1, s.p2));
+    } else if (['loop_inner', 'temp_assign', 'copy', 'swap'].includes(s.type)) {
+        requestAnimationFrame(() => updatePointers(true, s.p1, s.p2));
+    } else {
+        updatePointers(false);
+    }
+
+    rebuildOutputUntil(idx);
+    updateExecutionButtons();
+}
+
+function rebuildOutputUntil(idx) {
+    $('outputLog').innerHTML = '';
+    for (let k = 0; k <= idx; k++) {
+        const st = labSteps[k];
+        if (st.type === 'print') appendLogItem(st.val, 'normal');
+        else if (st.type === 'oob') appendLogItem(`IndexError: P[${st.badIndex}] (έγκυροι δείκτες 0…${SIZE - 1} ή -${SIZE}…-1)`, 'error');
+        else if (st.type === 'infinite_loop') appendLogItem(st.msg, 'error');
+        else if (st.type === 'syntax_error') appendLogItem(st.msg, 'error');
+        else if (st.type === 'finish') {
+            appendLogItem(st.isSorted ? '✅ Επιτυχής ταξινόμηση!' : '⚠️ Ημιτελής ή λανθασμένη ταξινόμηση.', st.isSorted ? 'success' : 'warn');
+        }
+    }
+}
+
+// =========================================================================
+// ΚΑΡΤΕΛΑ 3: ΕΞΑΣΚΗΣΗ (ΑΠΟ Tab 4 ΤΟΥ bubble-sort-lu_4.html)
+// =========================================================================
+let practiceState = [false, false, false];
+
+function invalidatePractice(q) {
+    practiceState[q - 1] = false;
+    $('final-congrats').hidden = true;
+    $('p' + q + '-feed').hidden = true;
+}
+
+function checkPractice(q) {
+    let ok = false;
+    let msg = '';
+    if (q === 1) {
+        const vals = Array.from({ length: 6 }, (_, k) => $('pass' + k).value);
+        ok = vals.every((v, k) => v !== '' && Number(v) === [1, 6, 3, 5, 2, 4][k]);
+        msg = ok
+            ? 'Σωστά! Το 1 ανέβηκε στην οριστική του θέση P[0]. Οι υπόλοιπες τιμές δεν είναι ακόμη ταξινομημένες.'
+            : 'Ξεκίνα από τους δείκτες 4 και 5. Μετά από κάθε αντιμετάθεση χρησιμοποίησε τις νέες τιμές στην επόμενη σύγκριση.';
+    } else if (q === 2) {
+        ok = $('p2-ans').value === 'first';
+        msg = ok
+            ? 'Σωστά! Εγγυόμαστε την οριστική τιμή της P[0]. Μπορεί να έχουν πάρει την τελική τους θέση και άλλες τιμές.'
+            : 'Σκέψου ποια τιμή μετακινείται προς την αρχή σε όλο το πέρασμα.';
+    } else if (q === 3) {
+        ok = $('p3-ans').value !== '' && Number($('p3-ans').value) === 15;
+        msg = ok
+            ? 'Σωστά! 5 + 4 + 3 + 2 + 1 = 15 συγκρίσεις για 6 στοιχεία.'
+            : 'Στο 1ο πέρασμα γίνονται 5 συγκρίσεις, στο 2ο γίνονται 4. Συνέχισε μέχρι το 5ο και πρόσθεσέ τες.';
+    }
+    practiceState[q - 1] = ok;
+    feedback('p' + q + '-feed', ok, msg);
+
+    const allDone = practiceState.every(Boolean);
+    $('final-congrats').hidden = !allDone;
+    if (allDone && !completedTabs.has(3)) {
+        completedTabs.add(3);
+        renderTabs();
+        celebrate();
+    }
+}
+
+function clearExtra(kind) {
+    const id = kind === 'max' ? 'extraMaxFeed' : 'extraTypeFeed';
+    $(id).hidden = true;
+}
+
+function checkExtra(kind) {
+    if (kind === 'max') {
+        const ok = $('extraMax').value !== '' && Number($('extraMax').value) === 90;
+        feedback('extraMaxFeed', ok, ok
+            ? 'Σωστά! Με τη συνθήκη <, η μεγαλύτερη τιμή (90) ανεβαίνει στην P[0].'
+            : 'Για φθίνουσα σειρά, η μεγαλύτερη τιμή πρέπει να βρεθεί στην P[0]. Ποια είναι;'
+        );
+    } else {
+        const ok = $('extraType').value === 'str';
+        feedback('extraTypeFeed', ok, ok
+            ? 'Σωστά! Η temp αποθηκεύει μια συμβολοσειρά (str). Στην Python δεν απαιτείται δήλωση τύπου.'
+            : 'Η temp πρέπει να αποθηκεύσει ένα όνομα (κείμενο). Ποιος είναι ο αντίστοιχος τύπος στην Python;'
+        );
+    }
+}
+
+// =========================================================================
+// ΕΚΚΙΝΗΣΗ & LISTENERS
+// =========================================================================
+window.addEventListener('resize', () => requestAnimationFrame(repositionCurrentVisualMarkers));
+$('arraysContainer').addEventListener('scroll', () => {
+    requestAnimationFrame(repositionCurrentVisualMarkers);
+}, { passive: true });
+
+if (safeStorageGet('bubbleLuTheme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    $('btnTheme').textContent = '☀️';
+}
+
+updateSpeed();
+intro(false);
+switchTab(1);
+</script>
+</body>
+</html>
