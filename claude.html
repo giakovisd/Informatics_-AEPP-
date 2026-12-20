@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Αντιμετάθεση συμμετρικών στοιχείων πίνακα</title>
+<style>
+:root{
+  --bg:#f3f6f4;--surface:#fff;--ink:#16302b;--muted:#5d726c;--line:#cfdcd7;
+  --a:#1f6f8b;--a-bg:#d9edf4;--b:#d9822b;--b-bg:#fbe9d3;--ok:#2f8f5b;--ok-bg:#dcf2e5;--tmp:#7a4fb5;--tmp-bg:#ebe1f7;--code:#12231f;--code-ink:#dff3ea;--hl:#2b5b4d;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101a18;--surface:#182623;--ink:#e3f1ec;--muted:#93aaa3;--line:#2c403b;
+  --a:#6cc4e0;--a-bg:#1b3a46;--b:#f2a95b;--b-bg:#47321a;--ok:#6fd49b;--ok-bg:#1d3d2d;--tmp:#c0a0f0;--tmp-bg:#33284a;--code:#0a1412;--code-ink:#dff3ea;--hl:#2f6454;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a18;--surface:#182623;--ink:#e3f1ec;--muted:#93aaa3;--line:#2c403b;--a:#6cc4e0;--a-bg:#1b3a46;--b:#f2a95b;--b-bg:#47321a;--ok:#6fd49b;--ok-bg:#1d3d2d;--tmp:#c0a0f0;--tmp-bg:#33284a;--code:#0a1412;--code-ink:#dff3ea;--hl:#2f6454;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;line-height:1.5}
+main{max-width:920px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 6px;line-height:1.25}
+.problem{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--a);padding:12px 16px;border-radius:6px;margin:0 0 18px}
+.problem p{margin:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.arr{overflow-x:auto;padding:6px 2px 4px}
+.cells{display:grid;grid-template-columns:repeat(9,minmax(52px,1fr));gap:6px;min-width:520px}
+.cell{text-align:center}
+.cell .idx{font-size:.85rem;color:var(--muted);height:1.3em}
+.cell input{width:100%;box-sizing:border-box;text-align:center;font:600 1.4rem "Consolas","Courier New",monospace;padding:12px 2px;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);transition:background .25s,border-color .25s,transform .25s}
+.cell input:disabled{opacity:1;-webkit-text-fill-color:var(--ink)}
+.cell .tag{font-size:.8rem;height:1.4em;font-weight:600}
+.cell.ca input{background:var(--a-bg);border-color:var(--a);transform:translateY(-4px)}
+.cell.cb input{background:var(--b-bg);border-color:var(--b);transform:translateY(-4px)}
+.cell.ca .tag{color:var(--a)}.cell.cb .tag{color:var(--b)}
+.cell.done input{background:var(--ok-bg);border-color:var(--ok)}
+.cell.mid input{border-style:dashed}
+.vars{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:stretch}
+.v{border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:90px}
+.v small{display:block;color:var(--muted);font-size:.8rem}
+.v b{font:600 1.15rem "Consolas","Courier New",monospace}
+.v.tmp{background:var(--tmp-bg);border-color:var(--tmp)}.v.tmp b{color:var(--tmp)}
+.msg{margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);min-height:3em}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+button,select{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.primary{background:var(--a);color:#fff;border-color:var(--a);font-weight:600}
+@media (prefers-color-scheme:dark){button.primary{color:#0b1a17}}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+pre{margin:0;background:var(--code);color:var(--code-ink);border-radius:8px;padding:10px 0;font:1rem/1.7 "Consolas","Courier New",monospace;overflow-x:auto}
+pre .l{display:block;padding:0 14px;border-left:4px solid transparent;white-space:pre}
+pre .l.on{background:var(--hl);border-left-color:var(--b)}
+.kw{font-weight:700}
+h2{font-size:1.05rem;margin:0 0 10px}
+ul.notes{margin:0;padding-left:20px}ul.notes li{margin-bottom:6px}
+.q{background:var(--b-bg);border-radius:8px;padding:10px 14px;margin-top:10px}
+.speed{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Αντιμετάθεση συμμετρικών στοιχείων πίνακα</h1>
+<div class="problem"><p>Με δεδομένο τον πίνακα <b>Π[9]</b>, να γραφεί τμήμα αλγορίθμου σε ΓΛΩΣΣΑ που θα αντιμεταθέτει τα συμμετρικά στοιχεία του πίνακα.</p></div>
+
+<section class="panel" aria-label="Πίνακας">
+  <div class="arr"><div class="cells" id="cells"></div></div>
+  <div class="vars">
+    <div class="v"><small>i</small><b id="vi">–</b></div>
+    <div class="v"><small>10 – i</small><b id="vj">–</b></div>
+    <div class="v tmp"><small>αντ (προσωρινή θέση)</small><b id="vt">–</b></div>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="controls">
+    <button id="back">◀ Πίσω</button>
+    <button class="primary" id="next">Επόμενο βήμα ▶</button>
+    <button id="play">▶ Αυτόματα</button>
+    <button id="reset">Επανεκκίνηση</button>
+    <button id="rand">Νέες τιμές</button>
+    <label class="speed">Ταχύτητα <input type="range" id="spd" min="1" max="5" value="3"></label>
+  </div>
+</section>
+
+<div class="two">
+  <section class="panel">
+    <h2>Τμήμα αλγορίθμου σε ΓΛΩΣΣΑ</h2>
+    <pre id="code" aria-label="Κώδικας ΓΛΩΣΣΑ"></pre>
+    <p style="margin:12px 0 4px"><label for="lim">Τελική τιμή της επανάληψης: </label>
+      <select id="lim"><option value="4" selected>4 (σωστό)</option><option value="9">9 (δοκιμή λάθους)</option></select></p>
+  </section>
+  <section class="panel">
+    <h2>Γιατί λειτουργεί;</h2>
+    <ul class="notes">
+      <li>Το στοιχείο στη θέση <b>i</b> είναι συμμετρικό του στοιχείου στη θέση <b>10 – i</b>: Π[1]↔Π[9], Π[2]↔Π[8], Π[3]↔Π[7], Π[4]↔Π[6].</li>
+      <li>Η αντιμετάθεση δύο τιμών χρειάζεται <b>τρίτη μεταβλητή</b> (αντ). Αν γράψουμε απευθείας Π[i] ← Π[10–i], η αρχική τιμή του Π[i] χάνεται.</li>
+      <li>Το μεσαίο στοιχείο Π[5] είναι συμμετρικό με τον εαυτό του, άρα μένει στη θέση του.</li>
+      <li>Με 9 στοιχεία γίνονται <b>4 αντιμεταθέσεις</b>, δηλαδή (9 DIV 2) επαναλήψεις.</li>
+    </ul>
+    <div class="q"><b>Δοκίμασε:</b> επίλεξε τελική τιμή 9 και τρέξε τον αλγόριθμο ως το τέλος. Τι παρατηρείς στον πίνακα; Γιατί;</div>
+  </section>
+</div>
+</main>
+
+<script>
+var N=9, ORIG=[7,3,9,1,5,8,2,6,4];
+var arr, i, pc, tmp, done, limit, hist, marked, timer=null, base;
+var LINES=[
+ ['<span class="kw">Για</span> i <span class="kw">από</span> 1 <span class="kw">μέχρι</span> <span id="limtxt">4</span>',[0]],
+ ['  αντ <- Π[i]',[1]],
+ ['  Π[i] <- Π[10-i]',[2]],
+ ['  Π[10-i] <- αντ',[3]],
+ ['<span class="kw">Τέλος_επανάληψης</span>',[4]]
+];
+function $(id){return document.getElementById(id)}
+function buildCode(){
+  $('code').innerHTML=LINES.map(function(l,k){return '<span class="l" data-k="'+k+'">'+l[0]+'</span>'}).join('');
+}
+function buildCells(){
+  var h='';
+  for(var k=1;k<=N;k++){
+    h+='<div class="cell" id="c'+k+'"><div class="idx">Π['+k+']</div><input id="in'+k+'" inputmode="numeric" maxlength="3" aria-label="Π['+k+']"><div class="tag" id="tg'+k+'"></div></div>';
+  }
+  $('cells').innerHTML=h;
+  for(var k=1;k<=N;k++){(function(k){
+    $('in'+k).addEventListener('input',function(e){
+      var v=parseInt(e.target.value,10); base[k-1]=isNaN(v)?0:v; arr[k-1]=base[k-1];
+    });
+  })(k)}
+}
+function snap(){return JSON.stringify({a:arr,i:i,pc:pc,t:tmp,d:done,m:marked,msg:$('msg').innerHTML})}
+function restore(s){var o=JSON.parse(s);arr=o.a;i=o.i;pc=o.pc;tmp=o.t;done=o.d;marked=o.m;$('msg').innerHTML=o.msg;render(true)}
+function init(){
+  arr=base.slice();i=1;pc=0;tmp=null;done=false;marked=[];hist=[];
+  $('msg').innerHTML='Πάτησε <b>Επόμενο βήμα</b> για να εκτελέσεις τον αλγόριθμο εντολή προς εντολή. Μπορείς και να αλλάξεις τις τιμές του πίνακα πριν ξεκινήσεις.';
+  stop();render(true);
+}
+function render(setmsg){
+  var started=hist.length>0;
+  for(var k=1;k<=N;k++){
+    var c=$('c'+k),inp=$('in'+k),tg=$('tg'+k);
+    inp.value=arr[k-1];inp.disabled=started;
+    var cls='cell';
+    if(k===5&&limit===4)cls+=' mid';
+    if(marked.indexOf(k)>-1)cls+=' done';
+    var j=N+1-k;
+    if(!done&&i<=limit){
+      if(k===i){cls+=' ca';tg.textContent='i'}
+      else if(k===N+1-i){cls+=' cb';tg.textContent='10–i'}
+      else tg.textContent='';
+    } else tg.textContent='';
+    c.className=cls;
+  }
+  $('vi').textContent=done?'–':i;
+  $('vj').textContent=(done||i>9)?'–':(10-i);
+  $('vt').textContent=tmp===null?'–':tmp;
+  var on=[];
+  if(!done){ if(pc===0)on=[0,1]; else if(pc===1)on=[2]; else on=[3]; }
+  else on=[4];
+  Array.prototype.forEach.call(document.querySelectorAll('#code .l'),function(el){
+    el.className='l'+(on.indexOf(+el.getAttribute('data-k'))>-1?' on':'');
+  });
+  $('limtxt').textContent=limit;
+  $('back').disabled=hist.length===0;
+  $('next').disabled=done;
+  $('play').disabled=done&&!timer;
+}
+function step(){
+  if(done)return;
+  hist.push(snap());
+  var m=$('msg'),j=10-i;
+  if(pc===0){
+    if(i>limit){finish();return}
+    tmp=arr[i-1];pc=1;
+    m.innerHTML='<b>αντ <- Π['+i+']</b>: αποθηκεύουμε προσωρινά την τιμή <b>'+tmp+'</b> του Π['+i+'], ώστε να μη χαθεί.';
+  } else if(pc===1){
+    arr[i-1]=arr[j-1];pc=2;
+    m.innerHTML='<b>Π['+i+'] <- Π['+j+']</b>: το Π['+i+'] παίρνει την τιμή <b>'+arr[j-1]+'</b> του Π['+j+']. Τώρα και τα δύο έχουν την ίδια τιμή· η παλιά τιμή του Π['+i+'] υπάρχει μόνο στο αντ.';
+  } else {
+    arr[j-1]=tmp;
+    var k=marked.indexOf(i);
+    if(limit===9&&i>5){ marked=marked.filter(function(x){return x!==i&&x!==j}); }
+    else { if(marked.indexOf(i)<0)marked.push(i); if(marked.indexOf(j)<0)marked.push(j); }
+    m.innerHTML='<b>Π['+j+'] <- αντ</b>: το Π['+j+'] παίρνει την τιμή <b>'+tmp+'</b>. Τα Π['+i+'] και Π['+j+'] αντιμετατέθηκαν. Το i αυξάνεται κατά 1.';
+    i++;pc=0;tmp=null;
+    if(i>limit){ /* next step will finish */ m.innerHTML+=' Επόμενος έλεγχος: i = '+i+' > '+limit+'.'; }
+  }
+  render();
+}
+function finish(){
+  done=true;stop();
+  var ok=limit===4;
+  $('msg').innerHTML=ok
+   ? '<b>Τέλος.</b> Έγιναν 4 αντιμεταθέσεις και ο πίνακας αντιστράφηκε. Το Π[5] έμεινε στη θέση του.'
+   : '<b>Προσοχή:</b> με τελική τιμή 9 οι αντιμεταθέσεις για i = 5…9 ξαναγυρίζουν τα στοιχεία στην αρχική τους θέση. Ο πίνακας έμεινε αμετάβλητος. Κάθε ζεύγος πρέπει να αντιμετατεθεί μία μόνο φορά, άρα αρκούν 4 επαναλήψεις.';
+  render();
+}
+function back(){if(hist.length){stop();restore(hist.pop())}}
+function stop(){if(timer){clearInterval(timer);timer=null}$('play').textContent='▶ Αυτόματα'}
+function play(){
+  if(timer){stop();render();return}
+  if(done)return;
+  $('play').textContent='❚❚ Παύση';
+  timer=setInterval(function(){step();if(done)stop()},[1800,1400,1000,600,300][+$('spd').value-1]);
+}
+function setBase(a){base=a.slice()}
+$('next').onclick=function(){stop();step()};
+$('back').onclick=back;
+$('play').onclick=play;
+$('reset').onclick=init;
+$('spd').oninput=function(){if(timer){stop();play()}};
+$('rand').onclick=function(){
+  var p=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],r=[];
+  while(r.length<N){var x=p.splice(Math.floor(Math.random()*p.length),1)[0];r.push(x)}
+  setBase(r);init();
+};
+$('lim').onchange=function(){limit=+$('lim').value;init()};
+limit=4;buildCode();buildCells();setBase(ORIG);init();
+</script>
+</body>
+</html>

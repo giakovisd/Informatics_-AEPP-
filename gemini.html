@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Αντιμετάθεση Συμμετρικών Στοιχείων Πίνακα Π[9] — Γ' Λυκείου</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --text-color: #1e293b;
+            --panel-bg: #ffffff;
+            --highlight-line: #fde047;
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border-color: #cbd5e1;
+            --code-kw: #0000CD;
+            --code-var: #000000;
+            --cell-bg: #ffffff;
+            --muted: #64748b;
+        }
+
+        body.dark-mode {
+            --bg-color: #020617;
+            --panel-bg: #1e293b;
+            --text-color: #f8fafc;
+            --border-color: #334155;
+            --cell-bg: #0f172a;
+            --muted: #94a3b8;
+        }
+        body.dark-mode .code-line.active { background-color: #854d0e; color: #ffffff; border-left-color: var(--warning); }
+        body.dark-mode .kw { color: #60a5fa; }
+        body.dark-mode .var { color: #e2e8f0; }
+        body.dark-mode .code-area, body.dark-mode .col-output { background: #0f172a; border-color: #334155; }
+        body.dark-mode .code-title, body.dark-mode .output-header, body.dark-mode .trace-header, body.dark-mode .top-viz { background: #1e293b; border-color: #334155; color: #f8fafc; }
+        body.dark-mode .method-box { background: #451a03; border-color: #d97706; color: #fde047; }
+        body.dark-mode .mode-selector { background: #0f172a; border-color: #475569; }
+        body.dark-mode .trace-table th { border-bottom-color: #475569; color: #60a5fa; }
+        body.dark-mode .trace-table td { border-bottom-color: #334155; color: #cbd5e1; }
+        body.dark-mode .array-input { background: #0f172a; color: #f8fafc; border-color: #475569; }
+        body.dark-mode .temp-box { background: #0f172a; border-color: #f59e0b; color: #fde047; }
+        body.dark-mode .formula-pill { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .header-title h1 { margin: 0; font-size: 1rem; color: var(--primary); white-space: nowrap; }
+        .controls-area { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+
+        button {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+            background-color: var(--panel-bg);
+            color: var(--text-color);
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        button.action-btn { border: 2px solid var(--primary); color: var(--primary); background: transparent; }
+        button.action-btn:hover:not(:disabled) { background-color: var(--primary); color: #ffffff; }
+        button.active-btn { background-color: var(--primary); color: #ffffff; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        @keyframes pulse-btn {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70% { box-shadow: 0 0 0 7px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        .pulse {
+            animation: pulse-btn 1.4s infinite;
+            border-color: var(--primary) !important;
+            background-color: #eff6ff !important;
+            color: var(--primary) !important;
+        }
+        .speed-control { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--muted); }
+        .speed-control input { cursor: pointer; width: 65px; }
+
+        /* MAIN LAYOUT */
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 10px;
+            gap: 10px;
+            overflow: hidden;
+            max-width: 100vw;
+        }
+        .col { display: flex; flex-direction: column; overflow: hidden; }
+
+        /* LEFT: Problem & Methodology */
+        .col-left {
+            flex: 0 0 250px;
+            background: var(--panel-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .theory-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 8px 10px;
+            background: rgba(59, 130, 246, 0.1);
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .theory-text {
+            padding: 10px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            border-bottom: 1px solid var(--border-color);
+            overflow-y: auto;
+        }
+        .method-box {
+            margin: 10px;
+            padding: 10px;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            color: #92400e;
+            line-height: 1.45;
+            overflow-y: auto;
+        }
+        .method-box ul { margin: 6px 0 0 16px; padding: 0; }
+        .method-box li { margin-bottom: 4px; }
+
+        /* MIDDLE: Code + Visualization */
+        .col-mid { flex: 1; display: flex; flex-direction: row; gap: 10px; min-width: 0; }
+
+        .mid-code {
+            flex: 0 0 265px;
+            background: var(--panel-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .code-title {
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 7px 10px;
+            background: #f1f5f9;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .code-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.82rem;
+            line-height: 1.65;
+            background: var(--bg-color);
+        }
+        .code-line {
+            padding: 3px 6px;
+            border-radius: 4px;
+            border-left: 3px solid transparent;
+            white-space: pre;
+            transition: 0.2s;
+        }
+        .code-line.active {
+            background-color: var(--highlight-line);
+            font-weight: bold;
+            border-left-color: var(--warning);
+            color: #000000;
+        }
+        .kw { color: var(--code-kw); font-weight: bold; }
+        .var { color: var(--code-var); }
+
+        .mid-viz {
+            flex: 1;
+            background: var(--panel-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            min-width: 0;
+        }
+        .top-viz {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mode-selector {
+            padding: 5px 8px;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: bold;
+            flex-wrap: wrap;
+        }
+        .mode-selector label { cursor: pointer; display: flex; align-items: center; gap: 4px; }
+        .manual-hint { font-size: 0.73rem; color: var(--muted); font-weight: normal; margin-left: auto; }
+
+        /* STAGE */
+        .bottom-viz {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            padding: 16px 14px 18px;
+            background-image: radial-gradient(rgba(148, 163, 184, 0.35) 1px, transparent 1px);
+            background-size: 24px 24px;
+            overflow: hidden;
+        }
+
+        /* Status & Formula Bar */
+        .formula-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            min-height: 36px;
+            z-index: 5;
+        }
+        .formula-pill {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+            transition: 0.25s;
+        }
+        .formula-pill.highlight { border-color: var(--primary); color: var(--primary); }
+        .step-explain {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-color);
+            text-align: center;
+            min-height: 22px;
+            padding: 2px 10px;
+        }
+
+        /* Array Container + SVG Arc */
+        .array-stage {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .arc-svg {
+            width: 100%;
+            height: 64px;
+            overflow: visible;
+            pointer-events: none;
+        }
+        .array-row {
+            display: grid;
+            grid-template-columns: repeat(9, minmax(38px, 1fr));
+            gap: 6px;
+            width: 100%;
+            max-width: 560px;
+            padding: 0 4px;
+        }
+        .arr-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+        }
+        .arr-idx {
+            font-family: 'Consolas', monospace;
+            font-size: 0.72rem;
+            font-weight: bold;
+            color: var(--muted);
+        }
+        .arr-cell {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-height: 54px;
+            background: var(--cell-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-size: 1.05rem;
+            font-weight: 900;
+            position: relative;
+            transition: transform 0.25s, border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        }
+        .arr-cell.center-cell {
+            border-style: dashed;
+            border-color: #94a3b8;
+            background: rgba(148, 163, 184, 0.12);
+        }
+        .arr-cell.active-left {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.16);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+            transform: translateY(-4px);
+        }
+        .arr-cell.active-right {
+            border-color: var(--secondary);
+            background: rgba(139, 92, 246, 0.16);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+            transform: translateY(-4px);
+        }
+        .arr-cell.swapped {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.14);
+        }
+        .array-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--text-color);
+            outline: none;
+            border-radius: 6px;
+        }
+        .array-input:focus {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .ptr-tag {
+            font-family: 'Consolas', monospace;
+            font-size: 0.7rem;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 4px;
+            min-height: 18px;
+            visibility: hidden;
+        }
+        .ptr-tag.show-i { visibility: visible; background: var(--primary); color: #ffffff; }
+        .ptr-tag.show-sym { visibility: visible; background: var(--secondary); color: #ffffff; }
+        .ptr-tag.show-mid { visibility: visible; background: #64748b; color: #ffffff; font-size: 0.65rem; }
+
+        /* TEMP BOX */
+        .temp-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .temp-label {
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #b45309;
+        }
+        body.dark-mode .temp-label { color: #fbbf24; }
+        .temp-box {
+            width: 90px;
+            height: 52px;
+            background: #fffbeb;
+            border: 3px dashed var(--warning);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #b45309;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.15);
+            transition: 0.25s;
+        }
+        .temp-box.filled {
+            border-style: solid;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Flying Ghost */
+        .ghost-val {
+            position: fixed;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #ffffff;
+            z-index: 9999;
+            pointer-events: none;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* RIGHT: Trace Table & Output */
+        .col-right { flex: 0 0 270px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .trace-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            flex: 1;
+        }
+        .trace-header {
+            background: #f1f5f9;
+            padding: 8px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        .trace-scroll { flex: 1; overflow-y: auto; padding: 5px; }
+        .trace-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-size: 0.76rem;
+            table-layout: fixed;
+        }
+        .trace-table th { padding: 6px 2px; border-bottom: 2px solid var(--border-color); color: #475569; font-weight: bold; }
+        .trace-table td { padding: 5px 2px; border-bottom: 1px dashed var(--border-color); height: 26px; color: var(--muted); }
+        .td-new { font-weight: bold; color: var(--primary) !important; background: rgba(59, 130, 246, 0.1); }
+
+        .col-output {
+            flex: 0 0 115px;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .output-header {
+            padding: 5px 8px;
+            background: #f1f5f9;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.8rem;
+        }
+        .output-log {
+            flex: 1;
+            padding: 6px 8px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.74rem;
+            line-height: 1.45;
+        }
+
+        @media (max-width: 1150px) {
+            body { height: auto; overflow: auto; }
+            .main-container { flex-direction: column; overflow: visible; padding-bottom: 30px; }
+            .col-left, .col-right { flex: none; width: 100%; height: auto; }
+            .col-mid { flex-direction: column; }
+            .mid-code { flex: none; width: 100%; height: 220px; }
+            .mid-viz { min-height: 380px; }
+            .col-right { height: 360px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-title"><h1>🔁 Αντιμετάθεση Συμμετρικών Στοιχείων Π[9]</h1></div>
+    <div class="controls-area">
+        <button onclick="resetAll(true)">🔄 Αρχή / Νέες Τιμές</button>
+        <button class="action-btn" onclick="playAuto()" id="btnAuto">▶ Αυτόματα</button>
+        <button class="action-btn" onclick="playStep()" id="btnStep">⏭ Βήμα</button>
+        <div class="speed-control">
+            <span>Ταχ.</span>
+            <input type="range" min="200" max="2400" value="1200" id="speedSlider" title="Ταχύτητα εκτέλεσης">
+        </div>
+        <button onclick="document.body.classList.toggle('dark-mode')" title="Εναλλαγή Dark Mode">🌙</button>
+    </div>
+</header>
+
+<div class="main-container">
+    <!-- LEFT: Problem & Methodology -->
+    <div class="col col-left">
+        <div class="theory-title">Η Εκφώνηση</div>
+        <div class="theory-text">
+            Με δεδομένο τον μονοδιάστατο πίνακα <b>Π[9]</b>, να γραφεί τμήμα αλγορίθμου σε <b>ΓΛΩΣΣΑ</b>, το οποίο θα αντιμεταθέτει τα συμμετρικά στοιχεία του πίνακα.
+            <br><br>
+            <i>Δηλαδή, το 1ο στοιχείο με το 9ο, το 2ο με το 8ο, το 3ο με το 7ο και το 4ο με το 6ο.</i>
+        </div>
+        <div class="method-box">
+            <b>Μεθοδολογία (Πανελλαδικές):</b>
+            <ul>
+                <li><b>Όριο επανάληψης:</b> Το <code>i</code> τρέχει από <code>1</code> μέχρι <code>4</code> (δηλαδή <code>9 div 2</code>). Αν έτρεχε μέχρι <code>9</code>, τα στοιχεία θα αντιστρέφονταν <b>δύο φορές</b> και θα επανέρχονταν στην αρχική τους θέση!</li>
+                <li><b>Συμμετρικός δείκτης:</b> Για πίνακα <code>N</code> θέσεων, το συμμετρικό του <code>i</code> είναι το <code>N + 1 - i</code>. Εδώ: <code>10 - i</code>.</li>
+                <li><b>Κεντρικό στοιχείο:</b> Το <code>Π[5]</code> είναι ο άξονας συμμετρίας και δεν μετακινείται.</li>
+                <li><b>Αντιμετάθεση (Swap):</b> Απαιτείται βοηθητική μεταβλητή <code>temp</code> ώστε να μη χαθεί η τιμή του <code>Π[i]</code>.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- MIDDLE: Code & Visualization -->
+    <div class="col col-mid">
+        <div class="mid-code">
+            <div class="code-title">Τμήμα Αλγορίθμου (ΓΛΩΣΣΑ)</div>
+            <div class="code-area">
+<div class="code-line" id="l-1"><span class="kw">ΓΙΑ</span> <span class="var">i</span> <span class="kw">ΑΠΟ</span> 1 <span class="kw">ΜΕΧΡΙ</span> 4</div>
+<div class="code-line" id="l-2">   <span class="var">temp</span> &lt;- Π[i]</div>
+<div class="code-line" id="l-3">   <span class="var">Π[i]</span> &lt;- Π[10 - i]</div>
+<div class="code-line" id="l-4">   <span class="var">Π[10 - i]</span> &lt;- temp</div>
+<div class="code-line" id="l-5"><span class="kw">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></div>
+            </div>
+        </div>
+
+        <div class="mid-viz">
+            <div class="top-viz">
+                <div class="mode-selector">
+                    <label><input type="radio" name="inputMode" id="modeAuto" value="auto" checked onchange="onModeChange()"> Τυχαίες Τιμές</label>
+                    <label><input type="radio" name="inputMode" id="modeManual" value="manual" onchange="onModeChange()"> Χειροκίνητα (Επεξεργασία κελιών)</label>
+                    <span class="manual-hint" id="modeHint">Πάτα «Αυτόματα» ή «Βήμα» για εκτέλεση.</span>
+                </div>
+            </div>
+
+            <div class="bottom-viz">
+                <div class="formula-bar">
+                    <div class="formula-pill" id="pillI">i = -</div>
+                    <div class="formula-pill" id="pillSym">10 - i = -</div>
+                </div>
+
+                <div class="step-explain" id="stepExplain">Έτοιμο για εκτέλεση. Τα συμμετρικά ζεύγη είναι (1,9), (2,8), (3,7) και (4,6).</div>
+
+                <div class="array-stage" id="arrayStage">
+                    <svg class="arc-svg" id="arcSvg"></svg>
+                    <div class="array-row" id="arrayRow"></div>
+                </div>
+
+                <div class="temp-area">
+                    <div class="temp-label">Βοηθητική Μεταβλητή: temp</div>
+                    <div class="temp-box" id="tempBox">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Trace Table & Output -->
+    <div class="col col-right">
+        <div class="trace-container">
+            <div class="trace-header">Πίνακας Τιμών (Trace Table)</div>
+            <div class="trace-scroll" id="traceScroll">
+                <table class="trace-table">
+                    <thead>
+                        <tr>
+                            <th>i</th>
+                            <th>10-i</th>
+                            <th style="color:var(--warning)">temp</th>
+                            <th style="color:var(--primary)">Π[i]</th>
+                            <th style="color:var(--secondary)">Π[10-i]</th>
+                        </tr>
+                    </thead>
+                    <tbody id="traceBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-output">
+            <div class="output-header">📺 Καταγραφή Πίνακα</div>
+            <div class="output-log" id="outputLog"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const N = 9;
+    let arr = [];
+    let isRunning = false;
+    let runId = 0;
+    let runMode = 'auto';
+    let stepResolve = null;
+    let speed = 1200;
+    let traceRows = [];
+    let curTr = null;
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    function updateSpeed() { speed = 2600 - parseInt(document.getElementById('speedSlider').value, 10); }
+    document.getElementById('speedSlider').addEventListener('input', updateSpeed);
+
+    function log(msg) {
+        const div = document.createElement('div');
+        div.innerHTML = msg;
+        const c = document.getElementById('outputLog');
+        c.appendChild(div);
+        c.scrollTop = c.scrollHeight;
+    }
+
+    function generateRandomArray() {
+        const vals = [];
+        for (let i = 0; i < N; i++) {
+            vals.push(Math.floor(Math.random() * 89) + 10); // 10..98
+        }
+        return vals;
+    }
+
+    function renderArray(editable = false) {
+        const row = document.getElementById('arrayRow');
+        row.innerHTML = '';
+        for (let idx = 1; idx <= N; idx++) {
+            const col = document.createElement('div');
+            col.className = 'arr-col';
+
+            const idxLabel = document.createElement('div');
+            idxLabel.className = 'arr-idx';
+            idxLabel.textContent = `Π[${idx}]`;
+
+            const cell = document.createElement('div');
+            cell.className = 'arr-cell' + (idx === 5 ? ' center-cell' : '');
+            cell.id = `cell-${idx}`;
+
+            if (editable) {
+                const inp = document.createElement('input');
+                inp.type = 'number';
+                inp.className = 'array-input';
+                inp.id = `inp-${idx}`;
+                inp.value = arr[idx - 1];
+                inp.addEventListener('change', () => {
+                    const v = parseInt(inp.value, 10);
+                    arr[idx - 1] = isNaN(v) ? 0 : v;
+                    inp.value = arr[idx - 1];
+                });
+                cell.appendChild(inp);
+            } else {
+                cell.textContent = arr[idx - 1];
+            }
+
+            const ptr = document.createElement('div');
+            ptr.className = 'ptr-tag' + (idx === 5 ? ' show-mid' : '');
+            ptr.id = `ptr-${idx}`;
+            ptr.textContent = idx === 5 ? 'Κέντρο' : '';
+
+            col.appendChild(idxLabel);
+            col.appendChild(cell);
+            col.appendChild(ptr);
+            row.appendChild(col);
+        }
+    }
+
+    function clearArc() {
+        document.getElementById('arcSvg').innerHTML = '';
+    }
+
+    function drawSymmetryArc(leftIdx, rightIdx) {
+        const svg = document.getElementById('arcSvg');
+        const svgRect = svg.getBoundingClientRect();
+        const leftCell = document.getElementById(`cell-${leftIdx}`);
+        const rightCell = document.getElementById(`cell-${rightIdx}`);
+        if (!leftCell || !rightCell) return;
+
+        const rL = leftCell.getBoundingClientRect();
+        const rR = rightCell.getBoundingClientRect();
+
+        const x1 = (rL.left + rL.width / 2) - svgRect.left;
+        const x2 = (rR.left + rR.width / 2) - svgRect.left;
+        const yBottom = svgRect.height - 4;
+        const archHeight = Math.max(12, 54 - (leftIdx - 1) * 10);
+        const cx = (x1 + x2) / 2;
+
+        svg.innerHTML = `
+            <defs>
+                <linearGradient id="symGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#3b82f6"/>
+                    <stop offset="100%" stop-color="#8b5cf6"/>
+                </linearGradient>
+            </defs>
+            <path d="M ${x1} ${yBottom} Q ${cx} ${yBottom - archHeight * 1.9} ${x2} ${yBottom}"
+                  fill="none" stroke="url(#symGrad)" stroke-width="3.5" stroke-dasharray="6 4"/>
+            <circle cx="${x1}" cy="${yBottom}" r="5" fill="#3b82f6"/>
+            <circle cx="${x2}" cy="${yBottom}" r="5" fill="#8b5cf6"/>
+            <rect x="${cx - 48}" y="${Math.max(2, yBottom - archHeight - 12)}" width="96" height="22" rx="11" fill="#1e293b"/>
+            <text x="${cx}" y="${Math.max(17, yBottom - archHeight + 3)}" text-anchor="middle" fill="#fde047" font-family="Consolas, monospace" font-size="11" font-weight="bold">Π[${leftIdx}] ⇄ Π[${rightIdx}]</text>
+        `;
+    }
+
+    function onModeChange() {
+        if (isRunning) return;
+        const isManual = document.getElementById('modeManual').checked;
+        document.getElementById('modeHint').textContent = isManual
+            ? 'Κάνε κλικ στα κελιά του πίνακα για να αλλάξεις τιμές.'
+            : 'Πάτα «Αυτόματα» ή «Βήμα» για εκτέλεση.';
+        resetAll(!isManual);
+    }
+
+    function resetAll(newRandom = false) {
+        runId++;
+        isRunning = false;
+        releaseStep();
+        document.querySelectorAll('.ghost-val').forEach(el => el.remove());
+
+        const isManual = document.getElementById('modeManual').checked;
+        if (newRandom || arr.length !== N) {
+            arr = generateRandomArray();
+        }
+
+        renderArray(isManual);
+        clearArc();
+
+        document.getElementById('traceBody').innerHTML = '';
+        traceRows = [];
+        curTr = null;
+        document.getElementById('outputLog').innerHTML = '';
+        document.getElementById('tempBox').textContent = '-';
+        document.getElementById('tempBox').classList.remove('filled');
+        document.getElementById('pillI').textContent = 'i = -';
+        document.getElementById('pillSym').textContent = '10 - i = -';
+        document.getElementById('pillI').classList.remove('highlight');
+        document.getElementById('pillSym').classList.remove('highlight');
+        document.getElementById('stepExplain').textContent = 'Έτοιμο για εκτέλεση. Τα συμμετρικά ζεύγη είναι (1,9), (2,8), (3,7) και (4,6).';
+
+        hl(null);
+        document.getElementById('modeAuto').disabled = false;
+        document.getElementById('modeManual').disabled = false;
+        document.getElementById('btnAuto').disabled = false;
+        document.getElementById('btnStep').disabled = false;
+        document.getElementById('btnAuto').classList.remove('active-btn');
+        document.getElementById('btnStep').classList.remove('pulse');
+    }
+
+    // --- Step Engine ---
+    async function waitStep(ms, myId) {
+        if (myId !== runId) throw new Error('Interrupted');
+        if (runMode === 'auto') {
+            await sleep(ms);
+            if (myId !== runId) throw new Error('Interrupted');
+        } else {
+            const btnStep = document.getElementById('btnStep');
+            btnStep.classList.add('pulse');
+            btnStep.disabled = false;
+            await new Promise(r => stepResolve = r);
+            if (myId !== runId) throw new Error('Interrupted');
+            btnStep.classList.remove('pulse');
+            if (runMode === 'auto') btnStep.disabled = true;
+        }
+    }
+
+    function releaseStep() {
+        if (stepResolve) {
+            const r = stepResolve;
+            stepResolve = null;
+            r();
+        }
+    }
+
+    function playStep() {
+        runMode = 'step';
+        document.getElementById('btnAuto').classList.remove('active-btn');
+        if (!isRunning) startExecution();
+        else releaseStep();
+    }
+
+    function playAuto() {
+        runMode = 'auto';
+        document.getElementById('btnAuto').classList.add('active-btn');
+        document.getElementById('btnStep').classList.remove('pulse');
+        document.getElementById('btnStep').disabled = true;
+        if (isRunning) releaseStep();
+        else startExecution();
+    }
+
+    function hl(id) {
+        document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active'));
+        if (id) document.getElementById(id).classList.add('active');
+    }
+
+    // --- Trace Table ---
+    function startNewTraceRow() {
+        curTr = document.createElement('tr');
+        ['i', 'sym', 'temp', 'pi', 'psym'].forEach(col => {
+            const td = document.createElement('td');
+            td.id = `tc-${traceRows.length}-${col}`;
+            curTr.appendChild(td);
+        });
+        document.getElementById('traceBody').appendChild(curTr);
+        traceRows.push(curTr);
+    }
+
+    function setTraceVal(col, val) {
+        if (!curTr) startNewTraceRow();
+        const rId = traceRows.length - 1;
+        const td = document.getElementById(`tc-${rId}-${col}`);
+        if (td) {
+            td.textContent = val;
+            td.classList.add('td-new');
+        }
+        const scroll = document.getElementById('traceScroll');
+        scroll.scrollTop = scroll.scrollHeight;
+    }
+
+    // --- Flying Value Animation ---
+    async function flyBetween(srcEl, dstEl, val, bgColor, myId) {
+        if (myId !== runId) throw new Error('Interrupted');
+        const rS = srcEl.getBoundingClientRect();
+        const rD = dstEl.getBoundingClientRect();
+
+        const ghost = document.createElement('div');
+        ghost.className = 'ghost-val';
+        ghost.textContent = val;
+        ghost.style.background = bgColor;
+        ghost.style.left = `${rS.left + rS.width / 2 - 22}px`;
+        ghost.style.top = `${rS.top + rS.height / 2 - 18}px`;
+        ghost.style.width = '44px';
+        ghost.style.height = '36px';
+        const dur = Math.max(220, Math.min(850, speed * 0.6));
+        ghost.style.transition = `all ${dur}ms cubic-bezier(0.25, 1, 0.5, 1)`;
+
+        document.body.appendChild(ghost);
+        void ghost.offsetWidth;
+
+        ghost.style.left = `${rD.left + rD.width / 2 - 22}px`;
+        ghost.style.top = `${rD.top + rD.height / 2 - 18}px`;
+
+        await sleep(dur);
+        ghost.remove();
+        if (myId !== runId) throw new Error('Interrupted');
+    }
+
+    function setPointers(i, sym) {
+        for (let k = 1; k <= N; k++) {
+            const ptr = document.getElementById(`ptr-${k}`);
+            const cell = document.getElementById(`cell-${k}`);
+            cell.classList.remove('active-left', 'active-right');
+            if (k === 5) {
+                ptr.className = 'ptr-tag show-mid';
+                ptr.textContent = 'Κέντρο';
+            } else {
+                ptr.className = 'ptr-tag';
+                ptr.textContent = '';
+            }
+        }
+        if (i !== null && sym !== null) {
+            const pL = document.getElementById(`ptr-${i}`);
+            const pR = document.getElementById(`ptr-${sym}`);
+            pL.className = 'ptr-tag show-i';
+            pL.textContent = `i=${i}`;
+            pR.className = 'ptr-tag show-sym';
+            pR.textContent = `10-i=${sym}`;
+            document.getElementById(`cell-${i}`).classList.add('active-left');
+            document.getElementById(`cell-${sym}`).classList.add('active-right');
+            drawSymmetryArc(i, sym);
+        } else {
+            clearArc();
+        }
+    }
+
+    function startExecution() {
+        if (isRunning) return;
+        // Read any edited manual inputs before locking
+        if (document.getElementById('modeManual').checked) {
+            for (let idx = 1; idx <= N; idx++) {
+                const inp = document.getElementById(`inp-${idx}`);
+                if (inp) {
+                    const v = parseInt(inp.value, 10);
+                    arr[idx - 1] = isNaN(v) ? 0 : v;
+                }
+            }
+        }
+        renderArray(false);
+
+        isRunning = true;
+        updateSpeed();
+        document.getElementById('modeAuto').disabled = true;
+        document.getElementById('modeManual').disabled = true;
+        document.getElementById('traceBody').innerHTML = '';
+        traceRows = [];
+        curTr = null;
+        document.getElementById('outputLog').innerHTML = '';
+
+        const myId = runId;
+        runAlgorithm(myId).catch(err => {
+            if (err.message !== 'Interrupted') {
+                console.error(err);
+                log(`<span style="color:var(--danger)">Σφάλμα: ${err.message}</span>`);
+            }
+        }).finally(() => {
+            if (myId === runId) {
+                isRunning = false;
+                document.getElementById('modeAuto').disabled = false;
+                document.getElementById('modeManual').disabled = false;
+                document.getElementById('btnAuto').disabled = true;
+                document.getElementById('btnStep').disabled = true;
+                document.getElementById('btnAuto').classList.remove('active-btn');
+                document.getElementById('btnStep').classList.remove('pulse');
+            }
+        });
+    }
+
+    async function runAlgorithm(myId) {
+        log(`<b>Αρχικός Π:</b> [${arr.join(', ')}]`);
+
+        const tempBox = document.getElementById('tempBox');
+        const pillI = document.getElementById('pillI');
+        const pillSym = document.getElementById('pillSym');
+        const explain = document.getElementById('stepExplain');
+
+        for (let i = 1; i <= 4; i++) {
+            const sym = 10 - i;
+
+            // Line 1: ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4
+            hl('l-1');
+            pillI.textContent = `i = ${i}`;
+            pillSym.textContent = `10 - i = ${sym}`;
+            pillI.classList.add('highlight');
+            pillSym.classList.add('highlight');
+            setPointers(i, sym);
+            startNewTraceRow();
+            setTraceVal('i', i);
+            setTraceVal('sym', sym);
+            explain.textContent = `Επανάληψη ${i}: Αντιμετάθεση του Π[${i}] (${arr[i - 1]}) με το συμμετρικό Π[${sym}] (${arr[sym - 1]}).`;
+            await waitStep(speed * 0.9, myId);
+
+            // Line 2: temp <- Π[i]
+            hl('l-2');
+            const leftCell = document.getElementById(`cell-${i}`);
+            const rightCell = document.getElementById(`cell-${sym}`);
+            const tempVal = arr[i - 1];
+            explain.textContent = `Αποθηκεύουμε προσωρινά το Π[${i}] (${tempVal}) στη μεταβλητή temp για να μη χαθεί.`;
+            await flyBetween(leftCell, tempBox, tempVal, '#f59e0b', myId);
+            tempBox.textContent = tempVal;
+            tempBox.classList.add('filled');
+            setTraceVal('temp', tempVal);
+            await waitStep(speed * 0.8, myId);
+
+            // Line 3: Π[i] <- Π[10 - i]
+            hl('l-3');
+            const rightVal = arr[sym - 1];
+            explain.textContent = `Αντιγράφουμε την τιμή του Π[${sym}] (${rightVal}) στη θέση Π[${i}].`;
+            await flyBetween(rightCell, leftCell, rightVal, '#8b5cf6', myId);
+            arr[i - 1] = rightVal;
+            leftCell.textContent = rightVal;
+            setTraceVal('pi', rightVal);
+            await waitStep(speed * 0.8, myId);
+
+            // Line 4: Π[10 - i] <- temp
+            hl('l-4');
+            explain.textContent = `Τοποθετούμε την τιμή της temp (${tempVal}) στη θέση Π[${sym}].`;
+            await flyBetween(tempBox, rightCell, tempVal, '#3b82f6', myId);
+            arr[sym - 1] = tempVal;
+            rightCell.textContent = tempVal;
+            setTraceVal('psym', tempVal);
+            leftCell.classList.add('swapped');
+            rightCell.classList.add('swapped');
+            await waitStep(speed * 0.8, myId);
+
+            // Line 5: ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+            hl('l-5');
+            log(`• Ζεύγος (${i}, ${sym}): Π[${i}]=${arr[i - 1]}, Π[${sym}]=${arr[sym - 1]}`);
+            await waitStep(speed * 0.6, myId);
+        }
+
+        setPointers(null, null);
+        hl(null);
+        explain.innerHTML = `<span style="color:var(--success)">✓ Ολοκληρώθηκε! Το κεντρικό στοιχείο Π[5] (${arr[4]}) έμεινε αμετάβλητο.</span>`;
+        log(`<b style="color:var(--success)">Τελικός Π:</b> [${arr.join(', ')}]`);
+    }
+
+    // Re-draw symmetry arc on window resize if active
+    window.addEventListener('resize', () => {
+        const pL = document.querySelector('.ptr-tag.show-i');
+        const pR = document.querySelector('.ptr-tag.show-sym');
+        if (pL && pR) {
+            const i = parseInt(pL.id.replace('ptr-', ''), 10);
+            const sym = parseInt(pR.id.replace('ptr-', ''), 10);
+            drawSymmetryArc(i, sym);
+        }
+    });
+
+    resetAll(true);
+</script>
+</body>
+</html>

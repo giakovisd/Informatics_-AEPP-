@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Αντιμετάθεση συμμετρικών στοιχείων πίνακα - Γ Λυκείου</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f5f9ff 0%, #e6f0fa 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            box-shadow: 0 25px 40px -10px rgba(0, 20, 50, 0.3), inset 0 1px 4px rgba(255, 255, 255, 0.8);
+            padding: 30px 25px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        h1 {
+            text-align: center;
+            color: #0a2a4a;
+            font-weight: 600;
+            font-size: 2rem;
+            margin-top: 0;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.6);
+        }
+        .subhead {
+            text-align: center;
+            color: #2c5778;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            font-weight: 400;
+            border-bottom: 2px dashed #a0c4e2;
+            padding-bottom: 15px;
+        }
+        .array-section {
+            background: #ffffffd9;
+            border-radius: 40px;
+            padding: 20px 15px;
+            box-shadow: inset 0 2px 10px #cbd9e8, 0 10px 20px -10px #1e3b5a;
+            margin-bottom: 30px;
+        }
+        .array-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0 10px 15px 10px;
+            color: #1a3a58;
+            font-weight: 500;
+            font-size: 1.2rem;
+        }
+        .array-label span:last-child {
+            background: #1d4e7a;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 8px #1d4e7a55;
+        }
+        .array-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 5px;
+        }
+        .cell {
+            width: 80px;
+            height: 80px;
+            background: #ffffff;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 0 #8ba9c7, 0 10px 20px -5px #1e3b5a;
+            transition: all 0.1s ease;
+            border: 2px solid #c2d8ee;
+            font-weight: 700;
+            font-size: 1.7rem;
+            color: #0d2c47;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cell .index-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #5e7c9a;
+            position: absolute;
+            top: -20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        .cell.highlight {
+            background: #ffe484;
+            border-color: #e5a800;
+            box-shadow: 0 0 0 4px #ffb34788, 0 8px 0 #b47d1a;
+            transform: translateY(-2px);
+        }
+        .cell.swap-anim {
+            animation: swapPulse 0.5s ease;
+        }
+        @keyframes swapPulse {
+            0% { transform: scale(1); background: #fff; }
+            50% { transform: scale(1.12); background: #ffd966; box-shadow: 0 0 25px #ffb347; }
+            100% { transform: scale(1); background: #fff; }
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .btn {
+            background: #1e4f7a;
+            border: none;
+            color: white;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 12px 0 #0b2a44, 0 8px 20px #1e3b5a80;
+            cursor: pointer;
+            transition: all 0.08s linear;
+            letter-spacing: 0.5px;
+            border: 1px solid #8ab3d6;
+        }
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 6px 0 #0b2a44, 0 8px 20px #1e3b5a;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            transform: translateY(4px);
+            box-shadow: 0 8px 0 #0b2a44, 0 8px 20px #1e3b5a;
+            pointer-events: none;
+            filter: grayscale(0.6);
+        }
+        .btn.secondary {
+            background: #507a9e;
+            box-shadow: 0 12px 0 #2e4a64, 0 8px 20px #1e3b5a80;
+        }
+        .btn.secondary:active {
+            transform: translateY(6px);
+            box-shadow: 0 6px 0 #2e4a64, 0 8px 20px #1e3b5a;
+        }
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #e2edf7;
+            padding: 8px 20px;
+            border-radius: 60px;
+            box-shadow: inset 0 2px 6px #b3c9de;
+        }
+        .progress-text {
+            font-weight: 600;
+            color: #164466;
+            min-width: 130px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        .progress-bar-bg {
+            width: 200px;
+            height: 16px;
+            background: #bbd2e7;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px #8ba0b3;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2e7eb0, #1c5a86);
+            border-radius: 30px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px #2d8fd9;
+        }
+        .code-panel {
+            background: #0d1f2e;
+            border-radius: 24px;
+            padding: 18px 22px;
+            color: #d4e6ff;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 1rem;
+            line-height: 1.7;
+            box-shadow: 0 12px 25px -5px #0b1e2e, inset 0 1px 4px #5e8db0;
+            border: 1px solid #527a9b;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        .code-panel pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .code-panel .comment {
+            color: #7fa8c7;
+        }
+        .code-panel .keyword {
+            color: #ffb86b;
+            font-weight: 600;
+        }
+        .code-panel .var {
+            color: #a6d9ff;
+        }
+        .code-panel .num {
+            color: #f7d98c;
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 5px 0 20px;
+        }
+        .step-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #b4cde0;
+            transition: all 0.2s;
+            box-shadow: inset 0 1px 4px #5a7b99;
+        }
+        .step-dot.active {
+            background: #ffb347;
+            box-shadow: 0 0 10px #ffb347, inset 0 1px 4px #b46f00;
+            transform: scale(1.3);
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #3e617f;
+        }
+        .swap-icon {
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 2px #1d4e7a55);
+        }
+        @media (max-width: 700px) {
+            .cell { width: 60px; height: 60px; font-size: 1.3rem; }
+            .btn { padding: 10px 20px; font-size: 1rem; }
+            .progress-bar-bg { width: 120px; }
+            .container { padding: 20px 15px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔄 Αντιμετάθεση συμμετρικών</h1>
+    <div class="subhead">Πίνακας Π[9] — Γλώσσα προγραμματισμού ΓΛΩΣΣΑ</div>
+
+    <!-- Πίνακας οπτικοποίησης -->
+    <div class="array-section">
+        <div class="array-label">
+            <span>📊 Πίνακας Π (9 θέσεις)</span>
+            <span id="swapCounter">0 / 4 αντιμεταθέσεις</span>
+        </div>
+        <div class="array-grid" id="arrayGrid"></div>
+    </div>
+
+    <!-- Στατιστικά βημάτων -->
+    <div class="step-indicator" id="stepDots"></div>
+
+    <!-- Κουμπιά ελέγχου -->
+    <div class="controls">
+        <button class="btn" id="nextBtn">▶ Επόμενο βήμα</button>
+        <button class="btn secondary" id="resetBtn">⟲ Επαναφορά</button>
+        <div class="progress-container">
+            <span class="progress-text" id="progressText">0 / 4</span>
+            <div class="progress-bar-bg">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Κώδικας ΓΛΩΣΣΑ -->
+    <div class="code-panel">
+        <pre><span class="comment">! Αντιμετάθεση συμμετρικών στοιχείων Π[9]</span>
+<span class="keyword">ΓΙΑ</span> i <span class="keyword">ΑΠΟ</span> 1 <span class="keyword">ΜΕΧΡΙ</span> 4
+    temp ← Π[i]
+    Π[i] ← Π[10 - i]
+    Π[10 - i] ← temp
+<span class="keyword">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></pre>
+    </div>
+    <div class="footer-note">
+        💡 Κάθε βήμα εκτελεί μία πλήρη αντιμετάθεση (i = 1, 2, 3, 4). Παρατήρησε τους δείκτες!
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Αρχικοποίηση πίνακα με 9 στοιχεία (ευανάγνωστα)
+        const initialArray = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+
+        // Κατάσταση
+        let currentArray = [...initialArray];
+        let currentStep = 0;          // 0 έως 4 (πόσες αντιμεταθέσεις έχουν γίνει)
+        const TOTAL_STEPS = 4;        // i = 1..4
+
+        // DOM Elements
+        const arrayGrid = document.getElementById('arrayGrid');
+        const nextBtn = document.getElementById('nextBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        const swapCounter = document.getElementById('swapCounter');
+        const stepDots = document.getElementById('stepDots');
+
+        // Δημιουργία κουκκίδων βημάτων
+        for (let i = 0; i < TOTAL_STEPS; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'step-dot';
+            dot.dataset.step = i;
+            stepDots.appendChild(dot);
+        }
+        const dots = document.querySelectorAll('.step-dot');
+
+        // Συνάρτηση απόδοσης πίνακα
+        function renderArray(highlightIndices = [], swapAnimIndices = []) {
+            arrayGrid.innerHTML = '';
+            currentArray.forEach((value, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                // Ένδειξη δείκτη (0-based στο UI αλλά δείχνουμε 1..9 για εκπαιδευτικούς λόγους)
+                const indexLabel = document.createElement('div');
+                indexLabel.className = 'index-label';
+                indexLabel.textContent = `Π[${idx + 1}]`;
+                cell.appendChild(indexLabel);
+
+                const valueSpan = document.createElement('span');
+                valueSpan.textContent = value;
+                cell.appendChild(valueSpan);
+
+                if (highlightIndices.includes(idx)) {
+                    cell.classList.add('highlight');
+                }
+                if (swapAnimIndices.includes(idx)) {
+                    cell.classList.add('swap-anim');
+                }
+                arrayGrid.appendChild(cell);
+            });
+        }
+
+        // Ενημέρωση UI με βάση το τρέχον βήμα
+        function updateUI() {
+            // Progress
+            const percent = (currentStep / TOTAL_STEPS) * 100;
+            progressFill.style.width = percent + '%';
+            progressText.textContent = `${currentStep} / ${TOTAL_STEPS}`;
+            swapCounter.textContent = `${currentStep} / 4 αντιμεταθέσεις`;
+
+            // Ενεργοποίηση/απενεργοποίηση κουμπιού
+            nextBtn.disabled = currentStep >= TOTAL_STEPS;
+
+            // Ενημέρωση κουκκίδων
+            dots.forEach((dot, idx) => {
+                if (idx < currentStep) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+
+            // Αν έχουμε ολοκληρώσει, απενεργοποίηση και αλλαγή κειμένου
+            if (currentStep === TOTAL_STEPS) {
+                nextBtn.innerHTML = '✔ Ολοκληρώθηκε';
+            } else {
+                nextBtn.innerHTML = '▶ Επόμενο βήμα';
+            }
+        }
+
+        // Εκτέλεση επόμενου βήματος
+        function performNextStep() {
+            if (currentStep >= TOTAL_STEPS) return;
+
+            // Το i στο βήμα currentStep είναι (currentStep + 1)  1..4
+            const i = currentStep + 1;          // 1,2,3,4
+            const leftIdx = i - 1;              // 0-based δείκτης αριστερά: 0,1,2,3
+            const rightIdx = 9 - i;             // 0-based: 8,7,6,5  (αφού 10-i για 1-based)
+
+            // Εκτέλεση αντιμετάθεσης
+            const temp = currentArray[leftIdx];
+            currentArray[leftIdx] = currentArray[rightIdx];
+            currentArray[rightIdx] = temp;
+
+            // Αύξηση βήματος
+            currentStep++;
+
+            // Απόδοση με έμφαση στα δύο στοιχεία που άλλαξαν
+            renderArray([leftIdx, rightIdx], [leftIdx, rightIdx]);
+            updateUI();
+
+            // Μικρή καθυστέρηση για να φανεί το animation της ανταλλαγής
+            setTimeout(() => {
+                // Αφαιρούμε την κλάση swap-anim μετά το τέλος του animation
+                document.querySelectorAll('.cell').forEach(cell => cell.classList.remove('swap-anim'));
+                // Κρατάμε το highlight μόνο αν δεν έχει ολοκληρωθεί το τελευταίο βήμα
+                if (currentStep < TOTAL_STEPS) {
+                    // Θέλουμε να σβήσουν τα highlights μετά από λίγο για να μη μένουν μόνιμα
+                    setTimeout(() => {
+                        if (currentStep === i) { // έλεγχος ότι δεν άλλαξε το βήμα στο μεταξύ
+                            renderArray([], []);
+                        }
+                    }, 700);
+                } else {
+                    // Στο τελευταίο βήμα αφήνουμε το highlight για λίγο ακόμα και μετά το σβήνουμε
+                    setTimeout(() => {
+                        if (currentStep === TOTAL_STEPS) {
+                            renderArray([], []);
+                        }
+                    }, 700);
+                }
+            }, 400);
+        }
+
+        // Επαναφορά στην αρχική κατάσταση
+        function resetSimulation() {
+            currentArray = [...initialArray];
+            currentStep = 0;
+            renderArray([], []);
+            updateUI();
+        }
+
+        // Event listeners
+        nextBtn.addEventListener('click', performNextStep);
+        resetBtn.addEventListener('click', resetSimulation);
+
+        // Αρχική απόδοση
+        renderArray([], []);
+        updateUI();
+
+        // Προσθήκη υποστήριξης πληκτρολογίου (space/enter για επόμενο)
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !nextBtn.disabled) {
+                e.preventDefault();
+                performNextStep();
+            } else if (e.code === 'KeyR') {
+                e.preventDefault();
+                resetSimulation();
+            }
+        });
+    })();
+</script>
+</body>
+</html>

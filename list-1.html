@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Εισαγωγή κόμβου σε απλά συνδεδεμένη λίστα (animation)</title>
+<style>
+  :root{
+    --bg:#0d1520; --panel:#152131; --ink:#eaf2ff; --border:#2a3b57;
+    --accent:#4da3ff; --ok:#2ecc71; --warn:#f1c40f; --danger:#ff6b6b;
+    --nodeW: 110px; --nodeH: 56px; --gap: 36px;
+    --radius: 12px; --maxw: 1024px;
+    --codeFs: 13px; --h1Fs: clamp(18px,3vw,22px);
+  }
+  *{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,Arial}
+  body{margin:0;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:var(--maxw); margin:16px auto; padding:0 12px}
+  h1{margin:0 0 10px; font-size:var(--h1Fs)}
+
+  .layout{display:grid; grid-template-columns: 1.1fr 2fr; gap:12px}
+  @media (max-width: 940px){ .layout{grid-template-columns: 1fr} }
+
+  .panel{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:10px}
+
+  /* pseudo-code */
+  .code{background:#0f1b2a; border:1px solid var(--border); border-radius:10px; padding:8px}
+  .line{font-family:ui-monospace,Consolas,monospace; font-size:var(--codeFs); color:#cfe; padding:4px 6px; border-radius:6px; margin:2px 0}
+  .hl{background:rgba(241,196,15,.16); outline:2px solid rgba(241,196,15,.45)}
+  .cm{color:#8aa2c6}
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px}
+  button{padding:6px 12px; border:0; border-radius:10px; background:#22314a; color:#fff; font-weight:700; cursor:pointer}
+  button.ok{background:#1e7b54}
+  button.primary{background:#2455a8}
+  input[type="range"]{width:180px}
+  .legend{font-size:12px; color:#bcd}
+
+  /* canvas */
+  .stage{
+    position:relative;
+    height: 280px;
+    background:#0e1a2a;
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+
+  /* node card */
+  .node{
+    position:absolute;
+    width:var(--nodeW); height:var(--nodeH);
+    background:#10263f; border:1px solid #375779;
+    border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 10px; gap:10px;
+    box-shadow:0 6px 16px rgba(0,0,0,.25);
+    transition: left var(--dur) ease, top var(--dur) ease, transform 250ms ease;
+  }
+  .node .val{
+    font-weight:800; font-size:18px; color:#e6f1ff;
+    background:#0d2136; padding:6px 10px; border-radius:10px; border:1px solid #2a4b70; min-width:44px; text-align:center;
+  }
+  .node .next{
+    font-size:12px; color:#b7c9e7; opacity:.85
+  }
+  .node.new{ border-color:#5aa0ff; outline:2px solid rgba(77,163,255,.35) }
+  .node.prev{ border-color:#2ecc71; outline:2px solid rgba(46,204,113,.35) }
+
+  /* head & null labels */
+  .tag{
+    position:absolute; font-size:12px; color:#cfe;
+    background:#0f1b2a; border:1px solid var(--border); border-radius:8px; padding:4px 8px;
+    box-shadow:0 4px 10px rgba(0,0,0,.25)
+  }
+  .tag b{color:#fff}
+
+  /* pointer arrows via SVG are drawn behind */
+  svg{position:absolute; inset:0; width:100%; height:100%}
+  .arrow{stroke:#7fb3ff; stroke-width:2.5px; fill:none; marker-end:url(#arrowHead)}
+  .arrow.temp{stroke-dasharray:6 6; stroke:#ffd06a}
+  .arrow.prev2new{stroke:#2ecc71}
+  .arrow.head{stroke:#ff9a76}
+  .arrow.null{stroke:#9aa9bd; stroke-dasharray:4 6}
+
+  .status{display:flex; gap:8px; margin-top:8px}
+  .badge{background:#0f1b2a; border:1px solid var(--border); padding:6px 10px; border-radius:10px}
+  .badge b{font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧩 Εισαγωγή κόμβου σε απλά συνδεδεμένη λίστα — εισαγωγή μεταξύ 2ου και 3ου</h1>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="code">
+        <div class="line" id="C1">1. <b>Νέος</b> ← Δημιούργησε_Κόμβο( <b>25</b> )</div>
+        <div class="line" id="C2">2. <b>Νέος.next</b> ← <b>prev.next</b> <span class="cm">// δείξε στον 3ο</span></div>
+        <div class="line" id="C3">3. <b>prev.next</b> ← <b>Νέος</b> <span class="cm">// σύνδεσε μετά τον 2ο</span></div>
+        <div class="line" id="C4">4. <b>Τέλος</b> — Η λίστα ενημερώθηκε</div>
+      </div>
+
+      <div class="row">
+        <button id="btnStep" class="ok">Επόμενο βήμα</button>
+        <button id="btnAuto" class="primary">Αυτόματο</button>
+        <button id="btnStop">Στοπ</button>
+      </div>
+      <div class="row">
+        <span class="legend">Ταχύτητα:</span>
+        <input type="range" id="speed" min="350" max="2400" value="1000" />
+        <span class="legend">Μεγαλύτερη τιμή = πιο αργά</span>
+      </div>
+
+      <div class="status">
+        <div class="badge">Βήμα: <b id="stepLbl">0</b>/4</div>
+        <div class="badge">prev = <b id="prevLbl">δεύτερος</b></div>
+        <div class="badge">head → <b>1ος</b></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="stage" id="stage">
+        <svg id="svg"></svg>
+        <!-- labels -->
+        <div class="tag" id="headTag">head</div>
+        <div class="tag" id="nullTag">null</div>
+      </div>
+      <div class="legend" style="margin-top:6px">
+        Η λίστα ξεκινά από το <b>head</b> και τελειώνει στο <b>null</b>. Θα εισάγουμε τον <b>νέο</b> κόμβο μεταξύ του 2ου και του 3ου.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== ΡΥΘΜΙΣΕΙΣ & ΚΑΤΑΣΤΑΣΗ ====== */
+const N0 = 5;                 // αρχικοί κόμβοι
+const values0 = [10,20,30,40,50];
+const insertValue = 25;       // τιμή νέου κόμβου
+const prevIndex = 1;          // 0-based: prev είναι ο 2ος κόμβος (index 1)
+let step = 0, auto=false, busy=false;
+
+const $ = s => document.querySelector(s);
+const stage = $("#stage"), svg = $("#svg");
+const headTag = $("#headTag"), nullTag = $("#nullTag");
+const lines = [null,$("#C1"),$("#C2"),$("#C3"),$("#C4")];
+const stepLbl=$("#stepLbl"), prevLbl=$("#prevLbl");
+const nodeH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nodeH'));
+const nodeW = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nodeW'));
+const gap = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gap'));
+
+/* δυναμική διάρκεια animation από slider */
+const speed = $("#speed");
+const dur = () => Number(speed.value);                  // ms
+const setCSSDur = () => stage.style.setProperty('--dur', (dur()/1000)+'s');
+
+setCSSDur();
+speed.addEventListener('input', setCSSDur);
+
+/* ====== ΔΟΜΕΣ ====== */
+class VisNode {
+  constructor(id, value, x, y){
+    this.id = id; this.value=value; this.x=x; this.y=y;
+    this.el = document.createElement('div');
+    this.el.className='node';
+    this.el.style.left = x+'px';
+    this.el.style.top  = y+'px';
+    this.el.innerHTML = `
+      <div class="val">${value}</div>
+      <div class="next">next</div>
+    `;
+    stage.appendChild(this.el);
+  }
+  moveTo(x,y){ this.x=x; this.y=y; this.el.style.left=x+'px'; this.el.style.top=y+'px'; }
+  mark(cls, on=true){ this.el.classList.toggle(cls,on); }
+  remove(){ this.el.remove(); }
+}
+
+let nodes=[], head=null;
+
+/* ====== ΒΟΗΘΟΙ ====== */
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function clearHL(){ lines.forEach(l=>l && l.classList.remove('hl')); }
+function hl(i){ clearHL(); lines[i].classList.add('hl'); }
+
+/* σχεδίαση βέλους (SVG) */
+function drawArrow(from, to, cls='arrow'){
+  const pad = 10; // εσωτερικό περιθώριο
+  const x1 = from.x + nodeW - 6; // δεξιά πλευρά από
+  const y1 = from.y + nodeH/2;
+  const x2 = to ? (to.x + 6) : (from.x + nodeW + 36); // αριστερή πλευρά προς ή λίγο δεξιότερα για null
+  const y2 = to ? (to.y + nodeH/2) : (from.y + nodeH/2);
+
+  const midX = (x1 + x2)/2;
+  const d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+  const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d', d);
+  p.setAttribute('class', cls);
+  svg.appendChild(p);
+  return p;
+}
+
+/* καθαρισμός SVG */
+function clearSVG(){ svg.innerHTML = `
+  <defs>
+    <marker id="arrowHead" orient="auto" markerWidth="8" markerHeight="8" refX="8" refY="4">
+      <path d="M0,0 L0,8 L8,4 z" fill="#7fb3ff"></path>
+    </marker>
+  </defs>
+`;}
+
+/* ενημέρωση head/null labels */
+function placeTags(){
+  if(!nodes.length) return;
+  // head πάνω από τον 1ο
+  const n0 = nodes[0];
+  headTag.style.left = (n0.x + nodeW/2 - 18) + 'px';
+  headTag.style.top  = (n0.y - 26) + 'px';
+
+  // null δεξιά από τον τελευταίο
+  const last = nodes[nodes.length-1];
+  nullTag.style.left = (last.x + nodeW + 48) + 'px';
+  nullTag.style.top  = (last.y + nodeH/2 - 10) + 'px';
+}
+
+/* ανανέωση όλων των arrows head/next */
+function redrawPointers(temp = null){
+  clearSVG();
+  // head arrow
+  drawArrow({
+    x: nodes[0].x - 70,
+    y: nodes[0].y
+  }, nodes[0], 'arrow head');
+
+  // next arrows
+  for(let i=0;i<nodes.length;i++){
+    const from = nodes[i];
+    const to   = (i+1<nodes.length) ? nodes[i+1] : null;
+    drawArrow(from, to, to ? 'arrow' : 'arrow null');
+  }
+
+  // προσωρινό βέλος (π.χ. Νέος → 3ος)
+  if(temp){
+    drawArrow(temp.from, temp.to, temp.cls || 'arrow temp');
+  }
+}
+
+/* αρχική διάταξη κόμβων σε σειρά */
+function layoutInitial(){
+  // καθάρισε προηγούμενα
+  nodes.forEach(n=>n.remove());
+  nodes = [];
+
+  const y = 130; // baseline
+  const totalW = N0*nodeW + (N0-1)*gap;
+  const stageW = stage.clientWidth;
+  const startX = Math.max(18, (stageW - totalW)/2);
+
+  for(let i=0;i<N0;i++){
+    const x = startX + i*(nodeW+gap);
+    const vn = new VisNode('n'+i, values0[i], x, y);
+    nodes.push(vn);
+  }
+  nodes[prevIndex].mark('prev', true); // ο prev (2ος)
+
+  placeTags();
+  redrawPointers();
+}
+
+/* ====== ANIMATION ΒΗΜΑΤΩΝ ====== */
+let newNode = null; // ο νέος κόμβος
+let tempArrow = null;
+
+async function stepOnce(){
+  if(busy) return;
+  busy = true;
+
+  try{
+    if(step===0){
+      step = 1; stepLbl.textContent=step;
+      hl(1);
+      // Δημιουργία νέου κόμβου πάνω από το κενό (μεταξύ 2ου-3ου)
+      const yAbove = nodes[0].y - 88;
+      const midX = (nodes[1].x + nodes[2].x)/2 - nodeW/2;
+      newNode = new VisNode('new', insertValue, midX, yAbove);
+      newNode.mark('new', true);
+      redrawPointers(); placeTags();
+      await sleep(dur());
+    }
+    else if(step===1){
+      step = 2; stepLbl.textContent=step;
+      hl(2);
+      // Δείξε προσωρινά Νέος.next = 3ος (βέλος με κίτρινη διακεκομμένη γραμμή)
+      redrawPointers({
+        from:{x:newNode.x, y:newNode.y},
+        to:nodes[2],
+        cls:'arrow temp'
+      });
+      await sleep(dur());
+    }
+    else if(step===2){
+      step = 3; stepLbl.textContent=step;
+      hl(3);
+      // prev.next = Νέος (πράσινο βέλος)
+      redrawPointers({
+        from:{x:nodes[1].x, y:nodes[1].y},
+        to:newNode,
+        cls:'arrow prev2new'
+      });
+      await sleep(dur());
+      // Τώρα «εφαρμόζουμε» την αλλαγή στη λίστα: εισαγωγή newNode στο array
+      nodes.splice(2, 0, newNode);
+
+      // αναδιάταξη ομαλά: σπρώξε τους δεξινούς, κατέβασε το newNode στη γραμμή
+      const baseY = 130;
+      const stageW = stage.clientWidth;
+      const totalW = nodes.length*nodeW + (nodes.length-1)*gap;
+      const startX = Math.max(18, (stageW - totalW)/2);
+      for(let i=0;i<nodes.length;i++){
+        const x = startX + i*(nodeW+gap);
+        const y = baseY;
+        nodes[i].moveTo(x,y);
+      }
+      await sleep(dur());
+      redrawPointers(); placeTags();
+    }
+    else if(step===3){
+      step = 4; stepLbl.textContent=step;
+      hl(4);
+      // Τελική κατάσταση οπτικοποίηση
+      redrawPointers(); placeTags();
+      await sleep(dur());
+    }
+    else{
+      // τέλους — reset για επανάληψη
+      await resetAll();
+    }
+  } finally {
+    busy = false;
+    if(auto && step<=4) requestAnimationFrame(stepOnce);
+  }
+}
+
+/* ====== ΚΟΥΜΠΙΑ ====== */
+$("#btnStep").addEventListener('click', stepOnce);
+$("#btnAuto").addEventListener('click', ()=>{ if(!auto){ auto=true; stepOnce(); }});
+$("#btnStop").addEventListener('click', ()=>{ auto=false; });
+
+/* ====== RESET ====== */
+async function resetAll(){
+  auto=false; busy=false; step=0; stepLbl.textContent='0'; clearHL();
+  newNode && newNode.remove(); newNode = null;
+  layoutInitial();
+}
+
+/* ====== ΕΝΑΡΞΗ ====== */
+window.addEventListener('resize', ()=>{ // αναδιάταξη σε αλλαγή μεγέθους
+  if(!nodes.length) return;
+  const baseY = 130;
+  const stageW = stage.clientWidth;
+  const totalW = nodes.length*nodeW + (nodes.length-1)*gap;
+  const startX = Math.max(18, (stageW - totalW)/2);
+  for(let i=0;i<nodes.length;i++){
+    const x = startX + i*(nodeW+gap);
+    nodes[i].moveTo(x, baseY);
+  }
+  redrawPointers(); placeTags();
+});
+
+prevLbl.textContent = "δεύτερος";
+layoutInitial();
+</script>
+</body>
+</html>
